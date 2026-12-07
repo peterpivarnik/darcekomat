@@ -1,0 +1,130 @@
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "../assets/js";
+
+/* ---------- Lokálne fonty (bez Google Fonts kvôli GDPR) ---------- */
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/fredoka-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/fredoka-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/fredoka-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/fredoka-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/fredoka-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/fredoka-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/nunito-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/nunito-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/nunito-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/nunito-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/nunito-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/nunito-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+@theme {
+    --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Témy podľa príležitosti ---------- */
+:root,
+html[data-occasion="vianoce"] {
+    --bg: radial-gradient(circle at top, #1e3a8a, #0f172a);
+    --accent: #dc2626;
+    --accent-2: #e11d48;
+    --accent-shadow: rgb(220 38 38 / 0.3);
+    --frame: #fbbf24;
+    --panel: #10b981;
+    --sub: #bfdbfe;
+    --badge: #dc2626;
+    --badge-border: #f87171;
+    --screen-from: #fffbeb;
+    --screen-to: #fff7ed;
+    --screen-border: #fcd34d;
+    --chip-bg: #fde68a;
+    --chip-text: #78350f;
+    --item-bg: #ecfdf5;
+    --item-border: #a7f3d0;
+}
+
+html[data-occasion="narodeniny"] {
+    --bg: radial-gradient(circle at top, #a21caf, #3b0764);
+    --accent: #c026d3;
+    --accent-2: #7c3aed;
+    --accent-shadow: rgb(192 38 211 / 0.3);
+    --frame: #f472b6;
+    --panel: #8b5cf6;
+    --sub: #f5d0fe;
+    --badge: #db2777;
+    --badge-border: #f9a8d4;
+    --screen-from: #fdf4ff;
+    --screen-to: #faf5ff;
+    --screen-border: #f0abfc;
+    --chip-bg: #f5d0fe;
+    --chip-text: #701a75;
+    --item-bg: #f5f3ff;
+    --item-border: #ddd6fe;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+/* Pozadie cez fixný pseudo-element – funguje aj na iOS, kde background-attachment: fixed nefunguje */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg);
+}
+
+/* ---------- Prepínacie tlačidlá (stav cez aria-pressed) ---------- */
+.choice {
+    --choice: var(--accent);
+    @apply py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer;
+}
+.choice:hover { border-color: var(--choice); }
+.choice[aria-pressed="true"] {
+    @apply text-white shadow-md;
+    background: var(--choice);
+    border-color: var(--choice);
+}
+.choice:focus-visible,
+.occasion-btn:focus-visible { @apply outline-3 outline-offset-2 outline-sky-400; }
+
+.occasion-btn {
+    @apply px-4 py-2 rounded-full font-bold text-sm text-white/80 transition cursor-pointer;
+}
+.occasion-btn:hover { @apply text-white bg-white/10; }
+.occasion-btn[aria-pressed="true"] { @apply bg-white text-slate-800 shadow-md; }
+
+.spin-btn { box-shadow: 0 10px 15px -3px var(--accent-shadow); }
+
+/* ---------- Častice v pozadí ---------- */
+.particle {
+    position: fixed;
+    color: white;
+    opacity: 0.7;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+.particle.fall { top: -40px; animation-name: fall; }
+.particle.rise { bottom: -60px; opacity: 0.85; animation-name: rise; }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+@keyframes rise {
+    0%   { transform: translate(0, 0); }
+    50%  { transform: translate(18px, -55vh); }
+    100% { transform: translate(-10px, -115vh); }
+}
+
+.slot-bounce { animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+@keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    70% { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .particle { display: none; }
+    .slot-bounce { animation: none; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,30 @@
+# Darčekomat 🎁
+
+Náhodný automat na tipy na darčeky pre deti – na Vianoce aj na narodeniny.
+
+## Spustenie
+
+Stačí otvoriť `index.html` v prehliadači. Všetko (CSS, fonty, konfety) je v priečinku `assets/`, nič sa nenačítava z internetu.
+
+Príležitosť sa dá zvoliť aj odkazom: `index.html?p=vianoce` alebo `index.html?p=narodeniny`.
+
+## Úprava štýlov
+
+CSS sa generuje Tailwindom zo `src/input.css` do `assets/styles.css` (vygenerovaný súbor je v gite, aby stránka fungovala bez buildu).
+
+```bash
+npm install
+npm run build   # jednorazovo
+npm run watch   # počas úprav
+```
+
+Po každej zmene tried v `index.html`, `assets/js/` alebo `src/input.css` treba CSS znova vygenerovať.
+
+## Darčeky
+
+Databáza je v `assets/js/gifts.js` v poli `GIFTS` (tam sú aj texty príležitostí `OCCASIONS` a cenové pásma `BUDGETS`). Logika automatu je v `assets/js/app.js`. Každý darček má:
+
+- `id` – stabilný identifikátor (ukladá sa do zoznamu prianí, **nemeniť**),
+- `age` – vekové skupiny, `price` – orientačné rozpätie v €,
+- `lean` *(voliteľné)* – `"boy"` / `"girl"`, darček len padá o niečo častejšie, nikdy sa nevylúči,
+- `only` *(voliteľné)* – `"vianoce"` / `"narodeniny"`, ak sa hodí len na jednu príležitosť.
