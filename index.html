@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ježiškov náhodný automat na darčeky 🎄</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top, #1e3a8a, #0f172a);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            opacity: 0.7;
+            user-select: none;
+            pointer-events: none;
+            z-index: 0;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+        .slot-bounce {
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 relative">
+
+<div id="snow-container"></div>
+
+<div class="relative z-10 max-w-5xl mx-auto px-4 py-8">
+    <!-- Hlavička -->
+    <header class="text-center mb-8 text-white">
+        <div class="inline-block bg-red-600/90 text-white text-sm font-bold px-4 py-1 rounded-full mb-3 shadow-md border border-red-400">
+            🎅 Oficiálny pomocník z dielne na Severnom póle
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight drop-shadow-lg">
+            Ježiškov automat na darčeky 🎁
+        </h1>
+        <p class="text-blue-200 mt-2 text-lg max-w-xl mx-auto">
+            Nevieš, čo si priať pod stromček? Vyber svoj vek, zatoč automatom a nechaj Ježiška, nech ti poradí!
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Hlavný automat (2 stĺpce) -->
+        <div class="lg:col-span-2 bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-amber-400">
+
+            <!-- Krok 1: Výber veku -->
+            <div class="mb-6">
+                <label class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    1. Koľko máš rokov?
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="age-buttons">
+                    <button data-age="3-5" class="age-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-red-400 transition text-slate-700 bg-slate-50">
+                        🧸 3 – 5 rokov
+                    </button>
+                    <button data-age="6-8" class="age-btn py-2.5 px-3 rounded-xl font-bold border-2 border-red-600 bg-red-600 text-white shadow-md transition">
+                        🚀 6 – 8 rokov
+                    </button>
+                    <button data-age="9-12" class="age-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-red-400 transition text-slate-700 bg-slate-50">
+                        🎮 9 – 12 rokov
+                    </button>
+                    <button data-age="13+" class="age-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-red-400 transition text-slate-700 bg-slate-50">
+                        🎧 13+ rokov
+                    </button>
+                </div>
+            </div>
+
+            <!-- Krok 2: Výber pohlavia -->
+            <div class="mb-8">
+                <label class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    2. Pre koho vyberáme?
+                </label>
+                <div class="grid grid-cols-3 gap-2" id="gender-buttons">
+                    <button data-gender="boy" class="gender-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-blue-400 transition text-slate-700 bg-slate-50">
+                        👦 Chlapec
+                    </button>
+                    <button data-gender="girl" class="gender-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-pink-400 transition text-slate-700 bg-slate-50">
+                        👧 Dievča
+                    </button>
+                    <button data-gender="all" class="gender-btn py-2.5 px-3 rounded-xl font-bold border-2 border-emerald-600 bg-emerald-600 text-white shadow-md transition">
+                        ✨ Je to jedno
+                    </button>
+                </div>
+            </div>
+
+            <!-- Displej automatu -->
+            <div class="bg-gradient-to-b from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-6 text-center min-h-[260px] flex flex-col justify-center items-center relative overflow-hidden mb-6 shadow-inner">
+                <div id="result-area" class="w-full">
+                    <div id="gift-emoji" class="text-7xl mb-3 transition-transform">🎄</div>
+                    <h2 id="gift-title" class="text-2xl md:text-3xl font-bold text-slate-800 mb-2">
+                        Pripravený na losovanie!
+                    </h2>
+                    <p id="gift-desc" class="text-slate-600 max-w-md mx-auto text-base">
+                        Nastav svoj vek a stlač veľké červené tlačidlo nižšie. Uvidíme, čo ti Ježiško vyberie!
+                    </p>
+                    <div id="gift-category" class="mt-3 inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-200/70 text-amber-900 hidden">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Akčné tlačidlá -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="spin-btn" class="flex-1 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 active:scale-95 text-white font-display text-xl font-bold py-4 px-6 rounded-2xl shadow-lg shadow-red-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🎲</span> Zatoč a vyber darček!
+                </button>
+                <button id="save-btn" disabled class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-95 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>❤️</span> Chcem to!
+                </button>
+            </div>
+        </div>
+
+        <!-- Bočný panel: List pre Ježiška -->
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-emerald-500 flex flex-col h-full">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    📜 List pre Ježiška
+                </h3>
+                <span id="wishlist-count" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">
+            0 ks
+          </span>
+            </div>
+
+            <ul id="wishlist-items" class="space-y-2.5 flex-1 min-h-[180px] max-h-[360px] overflow-y-auto pr-1">
+                <li id="empty-msg" class="text-slate-400 text-sm text-center py-10 italic">
+                    Zatiaľ tu nič nemáš. Keď ti padne super darček, klikni na „Chcem to!“
+                </li>
+            </ul>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 space-y-2">
+                <button id="copy-btn" disabled class="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    📋 Skopírovať zoznam pre rodičov
+                </button>
+                <button id="clear-btn" class="w-full text-slate-400 hover:text-red-500 text-xs font-semibold py-1 transition hidden cursor-pointer">
+                    Vymazať celý zoznam
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // DATABÁZA DARČEKOV
+    const GIFTS = [
+        // 3 - 5 rokov
+        { name: "Magnetická stavebnica (napr. Magna-Tiles)", desc: "Farebné priesvitné dieliky, z ktorých postavíš svietiaci hrad alebo garáž.", icon: "🏰", age: ["3-5", "6-8"], gender: "all", cat: "Stavebnice" },
+        { name: "Interaktívna hovoriaca kniha (Albi ceruzka)", desc: "Kniha, ktorá rozpráva príbehy, spieva pesničky a kladie zábavné otázky.", icon: "📖", age: ["3-5", "6-8"], gender: "all", cat: "Knihy a učenie" },
+        { name: "Drevená vláčikodráha s mostom", desc: "Postav si vlastné mesto s koľajnicami, tunelom a vláčikmi na magnet.", icon: "🚂", age: ["3-5"], gender: "boy", cat: "Hračky" },
+        { name: "Doktorský kufrík so stetoskopom", desc: "Zachráň všetkých plyšákov a vylieč boľavé brušká celej rodine.", icon: "🩺", age: ["3-5"], gender: "all", cat: "Hry na povolania" },
+        { name: "Veľká sada modelovacej hmoty Play-Doh", desc: "Vytvor si vlastnú zmrzlináreň, pizzériu alebo farebné príšerky.", icon: "🍦", age: ["3-5", "6-8"], gender: "all", cat: "Tvorenie" },
+        { name: "Odrážadlo alebo prvá kolobežka", desc: "Super parťák na jarné preteky po chodníku.", icon: "🛴", age: ["3-5"], gender: "all", cat: "Pohyb" },
+        { name: "Domček pre bábiky alebo zvieratká", desc: "Vlastný malý svet s nábytkom, kde môžeš vymýšľať nekonečné príbehy.", icon: "🏡", age: ["3-5", "6-8"], gender: "girl", cat: "Hračky" },
+        { name: "Veľké hasičské auto so sirénou", desc: "Má výsuvný rebrík a blikajúce majáky na záchranné akcie v obývačke.", icon: "🚒", age: ["3-5"], gender: "boy", cat: "Autá" },
+        { name: "Detský stan – týpí do izbičky", desc: "Tajná skrýša na čítanie rozprávok a bunkrovanie s baterkou.", icon: "⛺", age: ["3-5", "6-8"], gender: "all", cat: "Do izbičky" },
+        { name: "Sada na maľovanie prstovými farbami", desc: "Veľké papiere a bezpečné farby, s ktorými môžeš tvoriť rukami.", icon: "🎨", age: ["3-5"], gender: "all", cat: "Tvorenie" },
+
+        // 6 - 8 rokov
+        { name: "LEGO stavebnica (City, Friends alebo Ninjago)", desc: "Postav si vesmírnu raketu, policajnú stanicu alebo tajný chrám.", icon: "🧱", age: ["6-8", "9-12"], gender: "all", cat: "Stavebnice" },
+        { name: "Spoločenská hra Dobble alebo Karak", desc: "Rýchly postreh alebo dobrodružná výprava do podzemia plného pokladov.", icon: "🎲", age: ["6-8", "9-12"], gender: "all", cat: "Spoločenské hry" },
+        { name: "Detský mikroskop s preparátmi", desc: "Preskúmaj zblízka krídlo motýľa, list zo stromu alebo kvapku vody.", icon: "🔬", age: ["6-8", "9-12"], gender: "all", cat: "Veda a objavy" },
+        { name: "Auto na diaľkové ovládanie do terénu", desc: "Zvládne koberce, prahy aj záhradu a dokáže parádne drifty.", icon: "🏎️", age: ["6-8", "9-12"], gender: "boy", cat: "RC modely" },
+        { name: "Kreatívna sada na výrobu náramkov", desc: "Korálky, prívesky a bavlnky na vlastné šperky pre teba aj kamošky.", icon: "📿", age: ["6-8", "9-12"], gender: "girl", cat: "Tvorenie" },
+        { name: "Globus so svetlom a zvieratami", desc: "Cez deň mapa sveta, v noci parádna lampička plná zvierat a pamiatok.", icon: "🌍", age: ["6-8", "9-12"], gender: "all", cat: "Objavovanie" },
+        { name: "Kúzelnícky kufrík pre malých mágov", desc: "Nauč sa triky s kartami, miznúcou loptičkou a urob šou pre rodičov.", icon: "🎩", age: ["6-8", "9-12"], gender: "all", cat: "Zábava" },
+        { name: "Sada pokusov – Domáce laboratórium", desc: "Vyrob si vlastný sliz, vybuchujúcu sopku alebo farebné kryštály.", icon: "🧪", age: ["6-8", "9-12"], gender: "all", cat: "Veda a objavy" },
+        { name: "Komiksová kniha (napr. Psíkman alebo Hilda)", desc: "Napínavý a vtipný príbeh plný obrázkov, ktorý zhltneš za víkend.", icon: "📚", age: ["6-8", "9-12"], gender: "all", cat: "Knihy" },
+        { name: "Vysielačky pre tajných agentov", desc: "Dorozumievaj sa cez steny izieb alebo vonku na dvore na stovky metrov.", icon: "📻", age: ["6-8", "9-12"], gender: "all", cat: "Dobrodružstvo" },
+        { name: "Kolieskové korčule alebo ľadové korčule", desc: "Skvelý pohyb na zimu na klzisko alebo na jar na cyklotrasu.", icon: "⛸️", age: ["6-8", "9-12"], gender: "girl", cat: "Šport" },
+        { name: "Futbalová lopta a mini bránka", desc: "Trénuj priame kopy ako najväčšie hviezdy Ligy majstrov.", icon: "⚽", age: ["6-8", "9-12"], gender: "boy", cat: "Šport" },
+
+        // 9 - 12 rokov
+        { name: "3D pero s náplňami", desc: "Kresli priamo do vzduchu a vytváraj vlastné 3D modely, okuliare či figúrky.", icon: "🖊️", age: ["9-12", "13+"], gender: "all", cat: "Tech a tvorenie" },
+        { name: "Kartová hra Výbušné mačiatka", desc: "Bláznivá, rýchla a poriadne napínavá hra, pri ktorej sa nasmeje celá rodina.", icon: "💣", age: ["9-12", "13+"], gender: "all", cat: "Spoločenské hry" },
+        { name: "Elektronická stavebnica Boffin", desc: "Poskladaj si vlastný alarm, rádio, detektor lži alebo svetelný meč.", icon: "⚡", age: ["9-12"], gender: "boy", cat: "Tech a veda" },
+        { name: "Instantný fotoaparát (Instax)", desc: "Odfoť kamošov a fotka ti hneď vylezie z foťáku do ruky.", icon: "📸", age: ["9-12", "13+"], gender: "girl", cat: "Foto a štýl" },
+        { name: "Programovateľný robot alebo mini dron", desc: "Nauč robota tancovať alebo zalietaj si s malým dronom v izbe.", icon: "🤖", age: ["9-12", "13+"], gender: "boy", cat: "Tech" },
+        { name: "Hlavolam Rubikova kocka (rýchlostná) alebo Perplexus", desc: "3D guľové bludisko, ktoré preverí tvoju trpezlivosť a šikovné ruky.", icon: "🧩", age: ["9-12", "13+"], gender: "all", cat: "Hlavolamy" },
+        { name: "Sada na maľovanie na textil alebo tenisky", desc: "Navrhni si vlastné tričko alebo plátennú tašku, akú nemá nikto iný.", icon: "👟", age: ["9-12", "13+"], gender: "girl", cat: "Móda a tvorenie" },
+        { name: "Knižná séria (Harry Potter alebo Denník odvážneho bojka)", desc: "Príbehy, od ktorých sa neodtrhneš ani s baterkou pod perinou.", icon: "🧙‍♂️", age: ["9-12"], gender: "all", cat: "Knihy" },
+        { name: "LED pásik s ovládačom do izby", desc: "Zmeň svoju izbu na hráčsky brloh alebo farebnú chill zónu.", icon: "🌈", age: ["9-12", "13+"], gender: "all", cat: "Do izbičky" },
+        { name: "Skateboard alebo freestyle kolobežka", desc: "Nauč sa prvé triky v skateparku alebo pred domom.", icon: "🛹", age: ["9-12", "13+"], gender: "all", cat: "Šport" },
+
+        // 13+ rokov
+        { name: "Bezdrôtové slúchadlá s potlačením hluku", desc: "Čistý zvuk na hudbu, hry aj podcasty bez rušenia okolia.", icon: "🎧", age: ["13+"], gender: "all", cat: "Tech" },
+        { name: "Prenosný Bluetooth reproduktor", desc: "Vezmi si obľúbenú hudbu von s partiou alebo do izby.", icon: "🔊", age: ["13+"], gender: "all", cat: "Tech" },
+        { name: "Párty spoločenská hra (Krycie mená alebo Dixit)", desc: "Skvelé hry na večery s kamarátmi aj rodinné oslavy.", icon: "🃏", age: ["13+"], gender: "all", cat: "Spoločenské hry" },
+        { name: "Poukážka do obľúbeného obchodu alebo na zážitok", desc: "Vyber si presne to oblečenie, hru alebo knihu, po ktorej túžiš.", icon: "🎟️", age: ["13+"], gender: "all", cat: "Voľba" },
+        { name: "Herná myš alebo mechanická podsvietená klávesnica", desc: "Vylepši svoj herný setup o presnejšie a rýchlejšie ovládanie.", icon: "🖱️", age: ["13+"], gender: "boy", cat: "Gaming" },
+        { name: "Sada na starostlivosť o pleť / kozmetický balíček", desc: "Pleťové masky, balzamy a vône pre domáci wellness večer.", icon: "✨", age: ["13+"], gender: "girl", cat: "Štýl" },
+        { name: "Grafický tablet na kreslenie k počítaču", desc: "Kresli digitálne ilustrácie, komiksy alebo upravuj fotky ako profík.", icon: "🖌️", age: ["13+"], gender: "all", cat: "Tvorba" },
+        { name: "Teplá mikina alebo štýlový ruksak", desc: "Pohodlný kúsok do školy aj na výlety s kamošmi.", icon: "🎒", age: ["13+"], gender: "all", cat: "Móda" }
+    ];
+
+    // STAV APLIKÁCIE
+    let selectedAge = "6-8";
+    let selectedGender = "all";
+    let currentGift = null;
+    let wishlist = JSON.parse(localStorage.getItem("jezisko_wishlist") || "[]");
+    let isSpinning = false;
+
+    // ELEMENTY
+    const ageBtns = document.querySelectorAll(".age-btn");
+    const genderBtns = document.querySelectorAll(".gender-btn");
+    const spinBtn = document.getElementById("spin-btn");
+    const saveBtn = document.getElementById("save-btn");
+    const giftEmoji = document.getElementById("gift-emoji");
+    const giftTitle = document.getElementById("gift-title");
+    const giftDesc = document.getElementById("gift-desc");
+    const giftCat = document.getElementById("gift-category");
+    const wishlistEl = document.getElementById("wishlist-items");
+    const wishlistCount = document.getElementById("wishlist-count");
+    const copyBtn = document.getElementById("copy-btn");
+    const clearBtn = document.getElementById("clear-btn");
+
+    // SNEŽENIE
+    function createSnow() {
+        const container = document.getElementById("snow-container");
+        const flakes = ["❄", "❅", "❆", "•"];
+        for (let i = 0; i < 30; i++) {
+            const flake = document.createElement("div");
+            flake.className = "snowflake";
+            flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+            flake.style.left = Math.random() * 100 + "vw";
+            flake.style.fontSize = (Math.random() * 14 + 10) + "px";
+            flake.style.animationDuration = (Math.random() * 8 + 6) + "s";
+            flake.style.animationDelay = (Math.random() * 5) + "s";
+            container.appendChild(flake);
+        }
+    }
+    createSnow();
+
+    // VÝBER VEKU
+    ageBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            selectedAge = btn.dataset.age;
+            ageBtns.forEach(b => {
+                b.className = "age-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-red-400 transition text-slate-700 bg-slate-50 cursor-pointer";
+            });
+            btn.className = "age-btn py-2.5 px-3 rounded-xl font-bold border-2 border-red-600 bg-red-600 text-white shadow-md transition cursor-pointer";
+        });
+    });
+
+    // VÝBER POHLAVIA
+    genderBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            selectedGender = btn.dataset.gender;
+            genderBtns.forEach(b => {
+                b.className = "gender-btn py-2.5 px-3 rounded-xl font-bold border-2 border-slate-200 hover:border-slate-400 transition text-slate-700 bg-slate-50 cursor-pointer";
+            });
+            const activeColor = selectedGender === "boy" ? "border-blue-600 bg-blue-600" :
+                selectedGender === "girl" ? "border-pink-600 bg-pink-600" :
+                    "border-emerald-600 bg-emerald-600";
+            btn.className = `gender-btn py-2.5 px-3 rounded-xl font-bold border-2 ${activeColor} text-white shadow-md transition cursor-pointer`;
+        });
+    });
+
+    // FILTROVANIE DARČEKOV
+    function getFilteredGifts() {
+        return GIFTS.filter(g => {
+            const ageMatch = g.age.includes(selectedAge);
+            const genderMatch = selectedGender === "all" || g.gender === "all" || g.gender === selectedGender;
+            return ageMatch && genderMatch;
+        });
+    }
+
+    // LOSOVANIE (AUTOMAT)
+    spinBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        const pool = getFilteredGifts();
+        if (pool.length === 0) return;
+
+        isSpinning = true;
+        spinBtn.disabled = true;
+        saveBtn.disabled = true;
+        giftCat.classList.add("hidden");
+
+        let ticks = 0;
+        const maxTicks = 16;
+        const interval = setInterval(() => {
+            const randomPreview = pool[Math.floor(Math.random() * pool.length)];
+            giftEmoji.textContent = randomPreview.icon;
+            giftTitle.textContent = randomPreview.name;
+            giftDesc.textContent = "Ježiško premýšľa a prezerá sklad...";
+            ticks++;
+
+            if (ticks >= maxTicks) {
+                clearInterval(interval);
+                // Vyber finálny darček (iný než predošlý, ak sa dá)
+                let finalPool = pool.length > 1 && currentGift ? pool.filter(g => g.name !== currentGift.name) : pool;
+                currentGift = finalPool[Math.floor(Math.random() * finalPool.length)];
+
+                giftEmoji.textContent = currentGift.icon;
+                giftTitle.textContent = currentGift.name;
+                giftDesc.textContent = currentGift.desc;
+                giftCat.textContent = currentGift.cat;
+                giftCat.classList.remove("hidden");
+
+                // Animácia vyskočenia
+                const resultArea = document.getElementById("result-area");
+                resultArea.classList.remove("slot-bounce");
+                void resultArea.offsetWidth;
+                resultArea.classList.add("slot-bounce");
+
+                // Konfety
+                if (typeof confetti === "function") {
+                    confetti({
+                        particleCount: 55,
+                        spread: 65,
+                        origin: { y: 0.6 }
+                    });
+                }
+
+                isSpinning = false;
+                spinBtn.disabled = false;
+                updateSaveButtonState();
+            }
+        }, 75);
+    });
+
+    function updateSaveButtonState() {
+        if (!currentGift) {
+            saveBtn.disabled = true;
+            return;
+        }
+        const alreadySaved = wishlist.some(item => item.name === currentGift.name);
+        if (alreadySaved) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = "<span>✅</span> Už je v liste";
+        } else {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = "<span>❤️</span> Chcem to!";
+        }
+    }
+
+    // ULOŽENIE DO ZOZNAMU
+    saveBtn.addEventListener("click", () => {
+        if (!currentGift) return;
+        if (!wishlist.some(item => item.name === currentGift.name)) {
+            wishlist.push(currentGift);
+            saveWishlist();
+            renderWishlist();
+            updateSaveButtonState();
+        }
+    });
+
+    function saveWishlist() {
+        localStorage.setItem("jezisko_wishlist", JSON.stringify(wishlist));
+    }
+
+    function removeFromWishlist(index) {
+        wishlist.splice(index, 1);
+        saveWishlist();
+        renderWishlist();
+        updateSaveButtonState();
+    }
+
+    function renderWishlist() {
+        wishlistCount.textContent = `${wishlist.length} ks`;
+        copyBtn.disabled = wishlist.length === 0;
+        clearBtn.classList.toggle("hidden", wishlist.length === 0);
+
+        if (wishlist.length === 0) {
+            wishlistEl.innerHTML = `
+          <li class="text-slate-400 text-sm text-center py-10 italic">
+            Zatiaľ tu nič nemáš. Keď ti padne super darček, klikni na „Chcem to!“
+          </li>`;
+            return;
+        }
+
+        wishlistEl.innerHTML = wishlist.map((item, idx) => `
+        <li class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200 rounded-xl px-3 py-2.5 text-sm">
+          <div class="flex items-center gap-2.5 pr-2">
+            <span class="text-xl">${item.icon}</span>
+            <span class="font-semibold text-slate-800 leading-tight">${item.name}</span>
+          </div>
+          <button onclick="removeFromWishlist(${idx})" title="Odstrániť" class="text-slate-400 hover:text-red-600 font-bold px-1.5 py-0.5 rounded transition cursor-pointer">
+            ✕
+          </button>
+        </li>
+      `).join("");
+    }
+
+    // KOPÍROVANIE ZOZNAMU
+    copyBtn.addEventListener("click", () => {
+        if (wishlist.length === 0) return;
+        const text = "🎄 Môj list pre Ježiška:\n\n" + wishlist.map((item, i) => `${i + 1}. ${item.icon} ${item.name}`).join("\n");
+        navigator.clipboard.writeText(text).then(() => {
+            const original = copyBtn.innerHTML;
+            copyBtn.innerHTML = "✅ Skopírované! Pošli to rodičom";
+            copyBtn.classList.replace("bg-blue-600", "bg-emerald-600");
+            setTimeout(() => {
+                copyBtn.innerHTML = original;
+                copyBtn.classList.replace("bg-emerald-600", "bg-blue-600");
+            }, 2500);
+        });
+    });
+
+    // VYMAZANIE ZOZNAMU
+    clearBtn.addEventListener("click", () => {
+        wishlist = [];
+        saveWishlist();
+        renderWishlist();
+        updateSaveButtonState();
+    });
+
+    // INICIALIZÁCIA
+    renderWishlist();
+</script>
+</body>
+</html>
