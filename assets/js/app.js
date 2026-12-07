@@ -100,7 +100,9 @@ function giftUrl(gift) {
 }
 
 // Upozornenie o partnerských odkazoch sa zobrazí, len keď sú odkazy naozaj partnerské
-$("affiliate-note").classList.toggle("hidden", !SHOP.affiliateTemplate);
+document.querySelectorAll("[data-affiliate-only]").forEach(el => {
+    el.classList.toggle("hidden", !SHOP.affiliateTemplate);
+});
 
 // ===================== ČASTICE V POZADÍ =====================
 function renderParticles() {
@@ -218,8 +220,8 @@ function showIdle() {
     giftEmoji.textContent = cfg.idleEmoji;
     giftTitle.textContent = cfg.idleTitle;
     giftDesc.textContent = cfg.idleDesc;
-    giftMeta.classList.add("hidden");
-    giftLink.classList.add("hidden");
+    giftMeta.hidden = true;
+    giftLink.hidden = true;
 }
 
 function showGift(gift) {
@@ -228,10 +230,10 @@ function showGift(gift) {
     giftDesc.textContent = gift.desc;
     giftCat.textContent = gift.cat;
     giftPrice.textContent = formatPrice(gift.price);
-    giftMeta.classList.remove("hidden");
+    giftMeta.hidden = false;
 
     const url = giftUrl(gift);
-    giftLink.classList.toggle("hidden", !url);
+    giftLink.hidden = !url;
     if (url) giftLink.href = url;
 }
 
@@ -245,8 +247,8 @@ spinBtn.addEventListener("click", () => {
     spinBtn.disabled = true;
     spinLabel.textContent = "Točím...";
     saveBtn.disabled = true;
-    giftMeta.classList.add("hidden");
-    giftLink.classList.add("hidden");
+    giftMeta.hidden = true;
+    giftLink.hidden = true;
 
     const finish = () => {
         // Vyber finálny darček (iný než predošlý, ak sa dá)

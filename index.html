@@ -86,11 +86,11 @@
                     <div id="gift-emoji" class="text-7xl mb-3" aria-hidden="true"></div>
                     <h2 id="gift-title" class="font-display text-2xl md:text-3xl font-bold text-slate-800 mb-2"></h2>
                     <p id="gift-desc" class="text-slate-600 max-w-md mx-auto text-base"></p>
-                    <div id="gift-meta" class="mt-3 flex flex-wrap justify-center gap-2 hidden">
+                    <div id="gift-meta" class="mt-3 flex flex-wrap justify-center gap-2" hidden>
                         <span id="gift-category" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-(--chip-bg) text-(--chip-text)"></span>
                         <span id="gift-price" class="text-xs font-bold tracking-wider px-3 py-1 rounded-full bg-slate-200 text-slate-700"></span>
                     </div>
-                    <a id="gift-link" href="#" target="_blank" rel="sponsored noopener" class="mt-4 inline-flex items-center gap-2 bg-white hover:bg-slate-50 border-2 border-slate-300 hover:border-slate-400 text-slate-800 font-bold text-sm py-2 px-4 rounded-xl shadow-sm transition hidden">
+                    <a id="gift-link" href="#" target="_blank" rel="sponsored noopener" class="mt-4 inline-flex items-center gap-2 bg-white hover:bg-slate-50 border-2 border-slate-300 hover:border-slate-400 text-slate-800 font-bold text-sm py-2 px-4 rounded-xl shadow-sm transition" hidden>
                         🔍 Porovnať ceny<span class="sr-only"> (otvorí sa v novom okne)</span>
                     </a>
                 </div>
@@ -130,9 +130,50 @@
 
     </div>
 
+    <!-- O stránke a kontakt -->
+    <section id="o-stranke" class="mt-10 bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl text-slate-700 text-sm leading-relaxed">
+        <h2 class="font-display text-2xl font-bold text-slate-800 mb-4">O stránke a kontakt</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+                <p>
+                    <strong>Darčekový automat</strong> pomáha rodičom, starým rodičom a všetkým, ktorí hľadajú darček pre dieťa
+                    na Vianoce alebo narodeniny. Stačí zvoliť vek a rozpočet a automat ponúkne tip na darček.
+                </p>
+                <p>
+                    Tipy vyberáme ručne podľa veku dieťaťa – od stavebníc a kníh cez vedecké sady až po zážitky.
+                    Uvedené ceny sú orientačné. Odkazy „Porovnať ceny“ vedú na porovnávač cien Heureka.sk,
+                    kde si môžete vybrať konkrétny produkt a obchod.
+                </p>
+                <p data-affiliate-only class="hidden">
+                    Niektoré odkazy sú partnerské – ak cez ne nakúpite, môžeme získať malú províziu.
+                    Cena sa pre vás nemení a výber tipov to neovplyvňuje.
+                </p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <h3 class="font-bold text-slate-800">Prevádzkovateľ</h3>
+                    <p>Peter Pivarník<br />Bratislava, Slovensko</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800">Kontakt</h3>
+                    <p><a href="mailto:info@darcekovyautomat.sk" class="font-semibold text-blue-600 hover:underline">info@darcekovyautomat.sk</a></p>
+                    <p class="text-slate-500">Tip na darček, chyba na stránke alebo spolupráca? Napíšte nám.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800">Súkromie</h3>
+                    <p>
+                        Stránka nepoužíva cookies ani analytické nástroje. Uložené tipy a zvolená príležitosť sa ukladajú
+                        len vo vašom prehliadači a nikam sa neodosielajú.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <footer class="text-center text-xs text-white/60 mt-8 space-y-1">
         <p>Ceny sú len orientačné a môžu sa líšiť podľa obchodu.</p>
-        <p id="affiliate-note" class="hidden">Niektoré odkazy sú partnerské – ak cez ne nakúpite, môžeme získať malú províziu. Cena sa pre vás nemení.</p>
+        <p data-affiliate-only class="hidden">Niektoré odkazy sú partnerské – ak cez ne nakúpite, môžeme získať malú províziu. Cena sa pre vás nemení.</p>
+        <p><a href="#o-stranke" class="underline hover:text-white">O stránke a kontakt</a> · © 2026 Darčekový automat</p>
     </footer>
 </div>
 
