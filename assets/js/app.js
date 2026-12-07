@@ -68,6 +68,7 @@ const giftDesc = $("gift-desc");
 const giftMeta = $("gift-meta");
 const giftCat = $("gift-category");
 const giftPrice = $("gift-price");
+const giftLink = $("gift-link");
 const srStatus = $("sr-status");
 const poolInfo = $("pool-info");
 const wishlistEl = $("wishlist-items");
@@ -87,6 +88,19 @@ function plural(n, one, few, many) {
 }
 
 const randomBetween = (min, max) => Math.random() * (max - min) + min;
+
+// Adresa „Porovnať ceny“ pre darček (alebo null, ak darček nemá kam odkázať – napr. zážitky).
+// Ak je nastavená šablóna partnerského odkazu, cieľová adresa sa do nej zabalí.
+function giftUrl(gift) {
+    const target = gift.link || (gift.search ? SHOP.searchUrl(gift.search) : null);
+    if (!target) return null;
+    return SHOP.affiliateTemplate
+        ? SHOP.affiliateTemplate.replace("{url}", encodeURIComponent(target))
+        : target;
+}
+
+// Upozornenie o partnerských odkazoch sa zobrazí, len keď sú odkazy naozaj partnerské
+$("affiliate-note").classList.toggle("hidden", !SHOP.affiliateTemplate);
 
 // ===================== ČASTICE V POZADÍ =====================
 function renderParticles() {
@@ -205,6 +219,7 @@ function showIdle() {
     giftTitle.textContent = cfg.idleTitle;
     giftDesc.textContent = cfg.idleDesc;
     giftMeta.classList.add("hidden");
+    giftLink.classList.add("hidden");
 }
 
 function showGift(gift) {
@@ -214,6 +229,10 @@ function showGift(gift) {
     giftCat.textContent = gift.cat;
     giftPrice.textContent = formatPrice(gift.price);
     giftMeta.classList.remove("hidden");
+
+    const url = giftUrl(gift);
+    giftLink.classList.toggle("hidden", !url);
+    if (url) giftLink.href = url;
 }
 
 // ===================== LOSOVANIE =====================
@@ -227,6 +246,7 @@ spinBtn.addEventListener("click", () => {
     spinLabel.textContent = "Točím...";
     saveBtn.disabled = true;
     giftMeta.classList.add("hidden");
+    giftLink.classList.add("hidden");
 
     const finish = () => {
         // Vyber finálny darček (iný než predošlý, ak sa dá)
@@ -252,7 +272,7 @@ spinBtn.addEventListener("click", () => {
         }
 
         state.isSpinning = false;
-        spinLabel.textContent = "Zatoč a vyber darček!";
+        spinLabel.textContent = "Zatočiť automatom!";
         updatePoolInfo();
         updateSaveButtonState();
     };
@@ -276,7 +296,7 @@ spinBtn.addEventListener("click", () => {
     }, 75);
 });
 
-// ===================== ZOZNAM PRIANÍ =====================
+// ===================== ULOŽENÉ TIPY =====================
 function saveWishlist() {
     storage.set("wishlist_" + state.occasion, state.wishlist);
 }
@@ -289,8 +309,8 @@ function updateSaveButtonState() {
     const alreadySaved = state.wishlist.includes(state.currentGift.id);
     saveBtn.disabled = alreadySaved;
     saveBtn.innerHTML = alreadySaved
-        ? '<span aria-hidden="true">✅</span> Už je v zozname'
-        : '<span aria-hidden="true">❤️</span> Chcem to!';
+        ? '<span aria-hidden="true">✅</span> Uložené'
+        : '<span aria-hidden="true">❤️</span> Uložiť tip';
 }
 
 saveBtn.addEventListener("click", () => {
@@ -333,6 +353,17 @@ function renderWishlist() {
         const price = document.createElement("div");
         price.className = "text-xs text-slate-500";
         price.textContent = formatPrice(gift.price);
+        const url = giftUrl(gift);
+        if (url) {
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "sponsored noopener";
+            link.className = "ml-1.5 font-semibold text-blue-600 hover:underline";
+            link.textContent = "porovnať ceny";
+            link.setAttribute("aria-label", `Porovnať ceny: ${gift.name} (otvorí sa v novom okne)`);
+            price.append(" ·", link);
+        }
         text.append(name, price);
         left.append(icon, text);
 
@@ -369,7 +400,8 @@ clearBtn.addEventListener("click", () => {
 function buildListText() {
     const lines = state.wishlist.map((id, i) => {
         const g = GIFTS_BY_ID.get(id);
-        return `${i + 1}. ${g.icon} ${g.name} (${formatPrice(g.price)})`;
+        const url = giftUrl(g);
+        return `${i + 1}. ${g.icon} ${g.name} (${formatPrice(g.price)})` + (url ? `\n   ${url}` : "");
     });
     return OCCASIONS[state.occasion].copyHeader + "\n\n" + lines.join("\n");
 }
@@ -415,10 +447,10 @@ copyBtn.addEventListener("click", async () => {
     }
 
     clearTimeout(copyResetTimer);
-    copyBtn.textContent = "✅ Skopírované! Pošli to rodičom";
+    copyBtn.textContent = "✅ Skopírované!";
     copyBtn.classList.replace("bg-blue-600", "bg-emerald-600");
     copyResetTimer = setTimeout(() => {
-        copyBtn.textContent = "📋 Skopírovať zoznam pre rodičov";
+        copyBtn.textContent = "📋 Skopírovať zoznam";
         copyBtn.classList.replace("bg-emerald-600", "bg-blue-600");
     }, 2500);
 });

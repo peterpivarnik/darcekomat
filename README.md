@@ -28,3 +28,15 @@ Databáza je v `assets/js/gifts.js` v poli `GIFTS` (tam sú aj texty príležito
 - `age` – vekové skupiny, `price` – orientačné rozpätie v €,
 - `lean` *(voliteľné)* – `"boy"` / `"girl"`, darček len padá o niečo častejšie, nikdy sa nevylúči,
 - `only` *(voliteľné)* – `"vianoce"` / `"narodeniny"`, ak sa hodí len na jednu príležitosť.
+
+## Odkazy do obchodov (affiliate)
+
+Darčeky s poľom `search` majú tlačidlo „Porovnať ceny“, ktoré vedie na vyhľadávanie na Heureka.sk. Pole `link` umožňuje odkázať na konkrétnu adresu (napr. produkt alebo kampaň z Dognetu).
+
+Po schválení v affiliate programe doplňte v `assets/js/gifts.js` do `SHOP.affiliateTemplate` šablónu partnerského odkazu, kde `{url}` sa nahradí cieľovou adresou. Tým sa zároveň na stránke zobrazí upozornenie o partnerských odkazoch.
+
+Texty na stránke sa prihovárajú **rodičom**, nie deťom – pri reklame (affiliate odkazoch) je priame nabádanie detí na nákup zakázané.
+
+## Nasadenie
+
+Pri každom pushi do `main` sa stránka automaticky nasadí na GitHub Pages (`.github/workflows/pages.yml`). Zverejní sa len `index.html` a `assets/`.

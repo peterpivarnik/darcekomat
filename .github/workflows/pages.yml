@@ -1,0 +1,50 @@
+# Nasadenie stránky na GitHub Pages pri každom pushi do main.
+# Zverejní sa len index.html a assets/ (nie src/, package.json, README...).
+name: Nasadenie na GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Vygenerovanie CSS
+        run: |
+          npm ci
+          npm run build
+
+      - name: Príprava súborov na zverejnenie
+        run: |
+          mkdir _site
+          cp -r index.html assets _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

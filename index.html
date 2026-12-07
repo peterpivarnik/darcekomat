@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Automat na darčeky 🎁</title>
+    <title>Automat na darčeky 🎁 – tipy na darčeky pre deti</title>
+    <meta name="description" content="Neviete, aký darček kúpiť dieťaťu na Vianoce alebo narodeniny? Vyberte vek a rozpočet, zatočte automatom a získajte tip na darček s porovnaním cien." />
+    <meta property="og:title" content="Automat na darčeky 🎁 – tipy na darčeky pre deti" />
+    <meta property="og:description" content="Tipy na darčeky pre deti na Vianoce aj narodeniny podľa veku a rozpočtu." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
     <link rel="stylesheet" href="assets/styles.css" />
     <script src="assets/vendor/confetti.browser.js" defer></script>
     <script>
@@ -43,7 +48,7 @@
 
             <!-- Krok 1: Vek -->
             <div class="mb-6">
-                <p id="age-label" class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">1. Koľko máš rokov?</p>
+                <p id="age-label" class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">1. Koľko rokov má dieťa?</p>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-labelledby="age-label" data-filter="age">
                     <button type="button" class="choice" data-value="3-5" aria-pressed="false">🧸 3 – 5 rokov</button>
                     <button type="button" class="choice" data-value="6-8" aria-pressed="true">🚀 6 – 8 rokov</button>
@@ -54,7 +59,7 @@
 
             <!-- Krok 2: Pre koho (len preferencia, nič nevylučuje) -->
             <div class="mb-6">
-                <p id="gender-label" class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pre koho vyberáme?</p>
+                <p id="gender-label" class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pre koho vyberáte?</p>
                 <div class="grid grid-cols-3 gap-2" role="group" aria-labelledby="gender-label" data-filter="gender">
                     <button type="button" class="choice" style="--choice:#2563eb" data-value="boy" aria-pressed="false">👦 Chlapec</button>
                     <button type="button" class="choice" style="--choice:#db2777" data-value="girl" aria-pressed="false">👧 Dievča</button>
@@ -85,6 +90,9 @@
                         <span id="gift-category" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-(--chip-bg) text-(--chip-text)"></span>
                         <span id="gift-price" class="text-xs font-bold tracking-wider px-3 py-1 rounded-full bg-slate-200 text-slate-700"></span>
                     </div>
+                    <a id="gift-link" href="#" target="_blank" rel="sponsored noopener" class="mt-4 inline-flex items-center gap-2 bg-white hover:bg-slate-50 border-2 border-slate-300 hover:border-slate-400 text-slate-800 font-bold text-sm py-2 px-4 rounded-xl shadow-sm transition hidden">
+                        🔍 Porovnať ceny<span class="sr-only"> (otvorí sa v novom okne)</span>
+                    </a>
                 </div>
             </div>
             <!-- Pre čítačky obrazovky: oznámi len finálny výsledok, nie každé „pretočenie“ -->
@@ -93,15 +101,15 @@
             <!-- Akčné tlačidlá -->
             <div class="flex flex-col sm:flex-row gap-3">
                 <button type="button" id="spin-btn" class="spin-btn flex-1 bg-linear-to-r from-(--accent) to-(--accent-2) hover:brightness-110 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 disabled:hover:brightness-100 text-white font-display text-xl font-bold py-4 px-6 rounded-2xl transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span aria-hidden="true">🎲</span> <span id="spin-label">Zatoč a vyber darček!</span>
+                    <span aria-hidden="true">🎲</span> <span id="spin-label">Zatočiť automatom!</span>
                 </button>
                 <button type="button" id="save-btn" disabled class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-95 disabled:active:scale-100 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span aria-hidden="true">❤️</span> Chcem to!
+                    <span aria-hidden="true">❤️</span> Uložiť tip
                 </button>
             </div>
         </main>
 
-        <!-- Bočný panel: zoznam prianí -->
+        <!-- Bočný panel: uložené tipy -->
         <aside class="bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-(--panel) flex flex-col h-full">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 data-text="listTitle" class="font-display text-xl font-bold text-slate-800"></h3>
@@ -112,7 +120,7 @@
 
             <div class="mt-5 pt-4 border-t border-slate-200 space-y-2">
                 <button type="button" id="copy-btn" disabled class="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2 cursor-pointer">
-                    📋 Skopírovať zoznam pre rodičov
+                    📋 Skopírovať zoznam
                 </button>
                 <button type="button" id="clear-btn" class="w-full text-slate-400 hover:text-red-500 text-xs font-semibold py-1 transition hidden cursor-pointer">
                     Vymazať celý zoznam
@@ -122,13 +130,16 @@
 
     </div>
 
-    <p class="text-center text-xs text-white/60 mt-8">Ceny sú len orientačné a môžu sa líšiť podľa obchodu.</p>
+    <footer class="text-center text-xs text-white/60 mt-8 space-y-1">
+        <p>Ceny sú len orientačné a môžu sa líšiť podľa obchodu.</p>
+        <p id="affiliate-note" class="hidden">Niektoré odkazy sú partnerské – ak cez ne nakúpite, môžeme získať malú províziu. Cena sa pre vás nemení.</p>
+    </footer>
 </div>
 
 <!-- Záložné okno, keď prehliadač nedovolí kopírovať do schránky -->
 <dialog id="copy-dialog" class="m-auto rounded-2xl p-6 max-w-md w-[calc(100%-2rem)] shadow-2xl backdrop:bg-slate-900/60">
-    <h3 class="font-display text-lg font-bold mb-2">Skopíruj si zoznam ručne</h3>
-    <p class="text-sm text-slate-600 mb-3">Prehliadač nedovolil automatické kopírovanie. Text je už označený, stačí stlačiť Ctrl+C (na mobile podržať prst a dať „Kopírovať“).</p>
+    <h3 class="font-display text-lg font-bold mb-2">Skopírujte si zoznam ručne</h3>
+    <p class="text-sm text-slate-600 mb-3">Prehliadač nedovolil automatické kopírovanie. Text je už označený, stačí stlačiť Ctrl+C (na mobile podržte prst na texte a zvoľte „Kopírovať“).</p>
     <textarea id="copy-text" readonly rows="8" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-mono"></textarea>
     <form method="dialog" class="mt-3 text-right">
         <button class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-xl cursor-pointer">Zavrieť</button>
