@@ -247,6 +247,7 @@ function showIdle() {
     giftDesc.textContent = cfg.idleDesc;
     giftMeta.hidden = true;
     giftLink.hidden = true;
+    hideProducts();
 }
 
 function showGift(gift) {
@@ -260,6 +261,77 @@ function showGift(gift) {
     const url = giftUrl(gift);
     giftLink.hidden = !url;
     if (url) giftLink.href = url;
+
+    showProducts(gift);
+}
+
+// ===================== PRODUKTY Z HEUREKY =====================
+// Využíva skript Heureka Affiliate (trixam.min.js). Ten pri načítaní nájde na stránke blok
+// .heureka-affiliate-category, stiahne produkty z kategórie a doplní ich do šablóny
+// (atribúty data-trixam-databind). Pri ďalších tipoch ho spustíme znova cez jeho vlastnú funkciu start().
+const HEUREKA_SCRIPT = "https://serve.affiliate.heurekashopping.sk/js/trixam.min.js";
+const productsSection = $("heureka-products");
+const productsSlot = $("heureka-products-slot");
+let heurekaScriptRequested = false;
+let productsObserver = null;
+let productsTimeout = null;
+
+function productCardTemplate(i) {
+    const p = `ProductAdverts[${i}]`;
+    return `
+        <a href="#" rel="sponsored noopener" data-trixam-databind="ifdef: ${p}, target: LinkTarget, href: ${p}.ClickUrl"
+           class="group flex sm:flex-col items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 text-left sm:text-center transition">
+            <img src="" alt="" width="96" height="96" loading="lazy" data-trixam-databind="src: ${p}.Product.PreviewImage"
+                 class="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0" />
+            <span class="flex-1 min-w-0">
+                <span class="block text-sm font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:underline" data-trixam-databind="text: ${p}.Product.Title"></span>
+                <span class="block text-sm text-slate-600 mt-1">od <strong data-trixam-databind="text: ${p}.Product.PriceMinString"></strong> <span data-trixam-databind="text: Currency"></span></span>
+            </span>
+        </a>`;
+}
+
+function hideProducts() {
+    clearTimeout(productsTimeout);
+    if (productsObserver) productsObserver.disconnect();
+    productsSection.hidden = true;
+    productsSlot.replaceChildren();
+}
+
+function showProducts(gift) {
+    hideProducts();
+    if (!gift.heurekaCategory || !SHOP.heurekaCategoryPositionId) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "heureka-affiliate-category";
+    wrapper.setAttribute("data-trixam-positionid", SHOP.heurekaCategoryPositionId);
+    wrapper.setAttribute("data-trixam-categoryid", gift.heurekaCategory);
+    wrapper.setAttribute("data-trixam-codetype", "plainhtml");
+    wrapper.setAttribute("data-trixam-linktarget", "blank");
+    wrapper.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${[0, 1, 2].map(productCardTemplate).join("")}</div>`;
+    productsSlot.append(wrapper);
+
+    // Sekciu ukážeme, až keď skript doplní prvý odkaz na produkt; ak do 6 s nič nepríde, zostane skrytá
+    productsObserver = new MutationObserver(() => {
+        if ([...wrapper.querySelectorAll("a")].some(a => a.getAttribute("href") !== "#")) {
+            productsSection.hidden = false;
+            productsObserver.disconnect();
+            clearTimeout(productsTimeout);
+        }
+    });
+    productsObserver.observe(wrapper, { subtree: true, attributes: true, attributeFilter: ["href"], childList: true });
+    productsTimeout = setTimeout(() => productsObserver.disconnect(), 6000);
+
+    const trixam = window.Trixam && window.Trixam.AdvertServer && window.Trixam.AdvertServer.CategoryAdvert;
+    if (trixam) {
+        trixam._ps = [];
+        trixam.start();
+    } else if (!heurekaScriptRequested) {
+        heurekaScriptRequested = true;
+        const script = document.createElement("script");
+        script.src = HEUREKA_SCRIPT;
+        script.async = true;
+        document.head.append(script);
+    }
 }
 
 // ===================== LOSOVANIE =====================
@@ -274,6 +346,7 @@ spinBtn.addEventListener("click", () => {
     saveBtn.disabled = true;
     giftMeta.hidden = true;
     giftLink.hidden = true;
+    hideProducts();
 
     const finish = () => {
         // Vyber finálny darček (iný než predošlý, ak sa dá)

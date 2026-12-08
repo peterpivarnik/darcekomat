@@ -35,6 +35,15 @@ Darčeky s poľom `search` majú tlačidlo „Porovnať ceny“, ktoré vedie na
 
 Partnerské odkazy Heureka Affiliate sa zapínajú číslom pozície typu „Priamy odkaz“ v `SHOP.heurekaAffiliateId` (`assets/js/gifts.js`). Ku každému odkazu na heureka.sk sa potom pridá `#?haff=ČÍSLO&utm_medium=affiliate` a na stránke sa zobrazí upozornenie o partnerských odkazoch. Odkazy z poľa `link` mimo heureka.sk (napr. Dognet) zostanú bez zmeny.
 
+### Produkty z Heureky pri tipe
+
+Tip s poľom `heurekaCategory` (ID kategórie na Heureke) zobrazí pod automatom 3 najobľúbenejšie produkty z danej kategórie – cez skript Heureka Affiliate (`trixam.min.js`) a pozíciu „HTML bez štýlu“ pre kategórie (`SHOP.heurekaCategoryPositionId`). Jedna pozícia slúži pre všetky kategórie.
+
+- Používajte **koncové kategórie** (bez podkategórií) – nadradené kategórie nevracajú žiadne produkty.
+- ID kategórie zistíte v administrácii Heureka Affiliate (Vybrať prvok → Kategórie → vybrať kategóriu → `data-trixam-categoryid` v kóde).
+- Heureka produkty zobrazí len na registrovanej doméne (darcekovyautomat.sk), lokálne sa sekcia neukáže.
+- Po pridaní kategórie skontrolujte, či medzi top produktmi nie sú nevhodné alebo zle zaradené položky.
+
 Texty na stránke sa prihovárajú **rodičom**, nie deťom – pri reklame (affiliate odkazoch) je priame nabádanie detí na nákup zakázané.
 
 ## Nasadenie
