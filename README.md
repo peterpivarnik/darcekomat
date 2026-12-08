@@ -39,6 +39,7 @@ Partnerské odkazy Heureka Affiliate sa zapínajú číslom pozície typu „Pri
 
 Automat najprv vylosuje tip (podľa veku, rozpočtu a príležitosti) a počas točenia stiahne z jeho kategórie na Heureke (pole `heurekaCategory`) 10 najobľúbenejších produktov – cez skript Heureka Affiliate (`trixam.min.js`) a pozíciu „HTML bez štýlu“ pre kategórie (`SHOP.heurekaCategoryPositionId`). Ako darček sa zobrazí náhodný z nich v rozpočte (ak v rozpočte nie je žiadny, ten s najbližšou cenou), pod ním ďalšie 3 z tej istej kategórie. Keď sa produkty nenačítajú do 5 s (alebo tip kategóriu nemá), zobrazí sa všeobecný tip z nášho zoznamu. Jedna pozícia slúži pre všetky kategórie.
 
+- **Filtre kategórií** (téma, typ, značka) sú v `assets/js/heureka-filters.js`. Každý filter vráti iných 10 produktov; pri zatočení sa načítajú 3 sady naraz (prednostne tie, ktoré cenou sedia do rozpočtu), takže automat vyberá z 20–30 produktov. Filter je časť adresy kategórie na Heureke, napr. `f:6147:114288` z `https://plysaci.heureka.sk/f:6147:114288/`. Cenový filter (`f:p:…`) server Heureky ignoruje, preto sú pri filtroch uložené bežné ceny.
 - Používajte **koncové kategórie** (bez podkategórií) – nadradené kategórie nevracajú žiadne produkty.
 - ID kategórie zistíte v administrácii Heureka Affiliate (Vybrať prvok → Kategórie → vybrať kategóriu → `data-trixam-categoryid` v kóde).
 - Heureka produkty zobrazí len na registrovanej doméne (darcekovyautomat.sk), lokálne sa vždy zobrazí len tip z nášho zoznamu.

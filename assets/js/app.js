@@ -361,33 +361,64 @@ function readProducts(wrapper) {
 }
 
 // Stiahne produkty z kategórie tipu. Vráti pole produktov (prázdne, ak sa nič nenačíta do 5 s).
-function loadProducts(gift) {
-    hideProducts();
-    if (!gift.heurekaCategory || !SHOP.heurekaCategoryPositionId) return Promise.resolve([]);
+// Z ktorých „sád“ produktov kategórie budeme vyberať: kategória bez filtra a jej filtre (téma, typ, značka…)
+// z heureka-filters.js. Každá sada je iných 10 produktov. Prednosť majú sady, ktoré cenou sedia do rozpočtu.
+const VARIANTS_PER_SPIN = 3;
 
+function pickVariants(gift) {
+    const data = (typeof HEUREKA_FILTERS !== "undefined" && HEUREKA_FILTERS[gift.heurekaCategory]) || null;
+    const all = [{ filter: null, price: data ? data.base : gift.price }];
+    if (data) data.filters.forEach(([filter, min, max]) => all.push({ filter, price: [min, max] }));
+
+    const [bMin, bMax] = BUDGETS[state.budget];
+    const fits = v => v.price && v.price[0] <= bMax && v.price[1] >= bMin;
+    const shuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    return [...shuffle(all.filter(fits)), ...shuffle(all.filter(v => !fits(v)))].slice(0, VARIANTS_PER_SPIN);
+}
+
+function categoryWrapper(gift, filter) {
     const wrapper = document.createElement("div");
     wrapper.className = "heureka-affiliate-category";
     wrapper.setAttribute("data-trixam-positionid", SHOP.heurekaCategoryPositionId);
     wrapper.setAttribute("data-trixam-categoryid", gift.heurekaCategory);
+    if (filter) wrapper.setAttribute("data-trixam-categoryfilters", filter);
     wrapper.setAttribute("data-trixam-codetype", "plainhtml");
     wrapper.setAttribute("data-trixam-linktarget", "blank");
     wrapper.innerHTML = Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) => productTemplate(i)).join("");
-    productsLoader.append(wrapper);
+    return wrapper;
+}
+
+// Stiahne produkty z kategórie tipu (niekoľko sád naraz). Vráti pole produktov bez duplicít
+// (prázdne, ak sa nič nenačíta do 5 s).
+function loadProducts(gift) {
+    hideProducts();
+    if (!gift.heurekaCategory || !SHOP.heurekaCategoryPositionId) return Promise.resolve([]);
+
+    const wrappers = pickVariants(gift).map(v => categoryWrapper(gift, v.filter));
+    productsLoader.append(...wrappers);
+    const isFilled = w => [...w.querySelectorAll("a")].some(a => a.getAttribute("href") !== "#");
 
     const result = new Promise(resolve => {
         let settled = false;
+        let graceTimer = null;
         const done = () => {
             if (settled) return;
             settled = true;
             clearTimeout(productsTimeout);
+            clearTimeout(graceTimer);
             productsObserver.disconnect();
-            resolve(readProducts(wrapper));
+            const unique = new Map();
+            wrappers.flatMap(readProducts).forEach(p => { if (!unique.has(p.title)) unique.set(p.title, p); });
+            resolve([...unique.values()]);
         };
-        // Skript dopĺňa všetky produkty naraz – po prvom doplnenom odkaze chvíľku počkáme a prečítame ich
+        // Skript dopĺňa každú sadu naraz. Keď sú doplnené všetky, prečítame ich; keď len niektoré,
+        // na ostatné počkáme najviac 1 s.
         productsObserver = new MutationObserver(() => {
-            if ([...wrapper.querySelectorAll("a")].some(a => a.getAttribute("href") !== "#")) setTimeout(done, 100);
+            const filled = wrappers.filter(isFilled).length;
+            if (filled === wrappers.length) setTimeout(done, 100);
+            else if (filled > 0 && !graceTimer) graceTimer = setTimeout(done, 1000);
         });
-        productsObserver.observe(wrapper, { subtree: true, attributes: true, childList: true, characterData: true });
+        productsObserver.observe(productsLoader, { subtree: true, attributes: true, childList: true, characterData: true });
         productsTimeout = setTimeout(done, PRODUCTS_TIMEOUT_MS);
     });
 
