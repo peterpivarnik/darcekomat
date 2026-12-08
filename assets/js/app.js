@@ -276,6 +276,9 @@ function productItem(gift, product) {
         cat: gift.cat,
         price: `od ${product.priceText} €`,
         url: product.url,
+        // Do uloženého a skopírovaného zoznamu ide bežná adresa produktu na Heureke s partnerským parametrom
+        // (sledovací odkaz reklamného servera je dlhý a nevieme, ako dlho platí)
+        shareUrl: /^https:\/\/[a-z0-9.-]*heureka\.sk\//.test(product.pageUrl) ? withHeurekaAffiliate(product.pageUrl) : product.url,
         isProduct: true
     };
 }
@@ -334,7 +337,8 @@ function productTemplate(i) {
     const p = `ProductAdverts[${i}]`;
     return `<a href="#" data-trixam-databind="ifdef: ${p}, href: ${p}.ClickUrl">` +
         `<span data-part="image" data-trixam-databind="text: ${p}.Product.PreviewImage"></span>` +
-        `<span data-part="title" data-trixam-databind="text: ${p}.Product.Title"></span>` +
+        `<span data-part="title" data-trixam-databind="text: ${p}.Product.Name"></span>` +
+        `<span data-part="page" data-trixam-databind="text: ${p}.Product.Url"></span>` +
         `<span data-part="price" data-trixam-databind="text: ${p}.Product.PriceMinString"></span></a>`;
 }
 
@@ -354,7 +358,8 @@ function readProducts(wrapper) {
             url: a.getAttribute("href"),
             image: a.querySelector('[data-part="image"]').textContent.trim(),
             title: a.querySelector('[data-part="title"]').textContent.trim(),
-            priceText: a.querySelector('[data-part="price"]').textContent.trim()
+            priceText: a.querySelector('[data-part="price"]').textContent.trim(),
+            pageUrl: a.querySelector('[data-part="page"]').textContent.trim()
         }))
         .filter(p => p.url && p.url !== "#" && p.title)
         .map(p => ({ ...p, price: parsePrice(p.priceText) }));
@@ -647,10 +652,11 @@ function renderWishlist() {
         const price = document.createElement("div");
         price.className = "text-xs text-slate-500";
         price.textContent = item.price;
-        if (item.url) {
+        const itemUrl = item.shareUrl || item.url;
+        if (itemUrl) {
             const label = item.isProduct ? "pozrieť" : "porovnať ceny";
             const link = document.createElement("a");
-            link.href = item.url;
+            link.href = itemUrl;
             link.target = "_blank";
             link.rel = "sponsored noopener";
             link.className = "ml-1.5 font-semibold text-blue-600 hover:underline";
@@ -693,7 +699,7 @@ clearBtn.addEventListener("click", () => {
 // ===================== KOPÍROVANIE =====================
 function buildListText() {
     const lines = state.wishlist.map((item, i) =>
-        `${i + 1}. ${item.icon} ${item.name} (${item.price})` + (item.url ? `\n   ${item.url}` : "")
+        `${i + 1}. ${item.icon} ${item.name} (${item.price})` + ((item.shareUrl || item.url) ? `\n   ${item.shareUrl || item.url}` : "")
     );
     return OCCASIONS[state.occasion].copyHeader + "\n\n" + lines.join("\n");
 }
