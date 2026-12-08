@@ -697,15 +697,37 @@ clearBtn.addEventListener("click", () => {
 });
 
 // ===================== KOPÍROVANIE =====================
+const itemLink = item => item.shareUrl || item.url;
+
 function buildListText() {
     const lines = state.wishlist.map((item, i) =>
-        `${i + 1}. ${item.icon} ${item.name} (${item.price})` + ((item.shareUrl || item.url) ? `\n   ${item.shareUrl || item.url}` : "")
+        `${i + 1}. ${item.icon} ${item.name} (${item.price})` + (itemLink(item) ? `\n   ${itemLink(item)}` : "")
     );
     return OCCASIONS[state.occasion].copyHeader + "\n\n" + lines.join("\n");
 }
 
-async function copyToClipboard(text) {
-    // 1) moderné API (vyžaduje https alebo localhost)
+// Tá istá verzia ako HTML – názov darčeka je klikateľný odkaz (pri vložení do e-mailu, Wordu, Google Docs…)
+function buildListHtml() {
+    const esc = text => text.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+    const items = state.wishlist.map(item => {
+        const url = itemLink(item);
+        const name = url ? `<a href="${esc(url)}">${esc(item.name)}</a>` : esc(item.name);
+        return `<li>${item.icon} ${name} (${esc(item.price)})</li>`;
+    });
+    return `<p>${esc(OCCASIONS[state.occasion].copyHeader)}</p><ol>${items.join("")}</ol>`;
+}
+
+async function copyToClipboard(text, html) {
+    // 1) moderné API (vyžaduje https alebo localhost) – naraz text aj HTML, aplikácia si vyberie, čo vie vložiť
+    try {
+        if (html && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem && window.isSecureContext) {
+            await navigator.clipboard.write([new ClipboardItem({
+                "text/plain": new Blob([text], { type: "text/plain" }),
+                "text/html": new Blob([html], { type: "text/html" })
+            })]);
+            return true;
+        }
+    } catch { /* skúsime len text */ }
     try {
         if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text);
@@ -733,7 +755,7 @@ let copyResetTimer = null;
 copyBtn.addEventListener("click", async () => {
     if (state.wishlist.length === 0) return;
     const text = buildListText();
-    const ok = await copyToClipboard(text);
+    const ok = await copyToClipboard(text, buildListHtml());
 
     if (!ok) {
         // 3) nič nefungovalo – ukážeme text na ručné skopírovanie
