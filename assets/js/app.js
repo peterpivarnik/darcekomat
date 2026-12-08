@@ -71,6 +71,7 @@ const giftPrice = $("gift-price");
 const giftLink = $("gift-link");
 const srStatus = $("sr-status");
 const poolInfo = $("pool-info");
+const moreLink = $("more-link");
 const wishlistEl = $("wishlist-items");
 const wishlistCount = $("wishlist-count");
 const copyBtn = $("copy-btn");
@@ -102,6 +103,18 @@ function withHeurekaAffiliate(url) {
     if (hashIndex === -1) return `${url}#?${params}`;
     const hash = url.slice(hashIndex);
     return url + (hash.includes("?") ? "&" : "?") + params;
+}
+
+// Adresa sekcie Darčeky na Heureke podľa aktuálneho výberu v automate
+function heurekaGiftsUrl() {
+    const m = HEUREKA_DARCEKY;
+    const parts = [
+        m.gender[state.gender],
+        m.occasion[state.occasion],
+        (m.age[state.age] || []).join(";"),
+        m.budget[state.budget]
+    ].filter(Boolean);
+    return withHeurekaAffiliate(m.base + parts.map(p => p + "/").join(""));
 }
 
 // Adresa „Porovnať ceny“ pre darček (alebo null, ak darček nemá kam odkázať – napr. zážitky)
@@ -216,12 +229,13 @@ function pickWeighted(pool) {
 function updatePoolInfo() {
     const n = getPool().length;
     if (n === 0) {
-        poolInfo.textContent = "😕 Pre túto kombináciu nemáme v automate žiadny darček. Skús iný rozpočet alebo vek.";
-        poolInfo.className = "text-sm font-semibold text-red-600 mb-6";
+        poolInfo.textContent = "😕 Pre túto kombináciu nemáme v automate žiadny darček. Skúste iný rozpočet alebo vek.";
+        poolInfo.className = "text-sm font-semibold text-red-600";
     } else {
         poolInfo.textContent = `🎁 V automate ${plural(n, "je", "sú", "je")} ${n} ${plural(n, "darček", "darčeky", "darčekov")}.`;
-        poolInfo.className = "text-sm text-slate-500 mb-6";
+        poolInfo.className = "text-sm text-slate-500";
     }
+    moreLink.href = heurekaGiftsUrl();
     if (!state.isSpinning) spinBtn.disabled = n === 0;
 }
 

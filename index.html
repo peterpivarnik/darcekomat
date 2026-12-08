@@ -70,15 +70,21 @@
             <!-- Krok 3: Rozpočet -->
             <div class="mb-4">
                 <p id="budget-label" class="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">3. Rozpočet</p>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-labelledby="budget-label" data-filter="budget">
-                    <button type="button" class="choice" style="--choice:#d97706" data-value="any" aria-pressed="true">💸 Hocijaký</button>
-                    <button type="button" class="choice" style="--choice:#d97706" data-value="low" aria-pressed="false">do 30 €</button>
-                    <button type="button" class="choice" style="--choice:#d97706" data-value="mid" aria-pressed="false">30 – 80 €</button>
-                    <button type="button" class="choice" style="--choice:#d97706" data-value="high" aria-pressed="false">nad 80 €</button>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-labelledby="budget-label" data-filter="budget">
+                    <button type="button" class="choice col-span-2 sm:col-span-1" style="--choice:#d97706" data-value="any" aria-pressed="true">Hocijaký</button>
+                    <button type="button" class="choice" style="--choice:#d97706" data-value="0-20" aria-pressed="false">do 20 €</button>
+                    <button type="button" class="choice" style="--choice:#d97706" data-value="20-40" aria-pressed="false">20 – 40 €</button>
+                    <button type="button" class="choice" style="--choice:#d97706" data-value="40-100" aria-pressed="false">40 – 100 €</button>
+                    <button type="button" class="choice" style="--choice:#d97706" data-value="nad-100" aria-pressed="false">nad 100 €</button>
                 </div>
             </div>
 
-            <p id="pool-info" class="text-sm text-slate-500 mb-6"></p>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-6">
+                <p id="pool-info" class="text-sm text-slate-500"></p>
+                <a id="more-link" href="https://darceky.heureka.sk/dieta/" target="_blank" rel="sponsored noopener" class="text-sm font-semibold text-blue-600 hover:underline">
+                    Ďalšie darčeky pre tento výber na Heureke →<span class="sr-only"> (otvorí sa v novom okne)</span>
+                </a>
+            </div>
 
             <!-- Displej automatu -->
             <div class="bg-linear-to-b from-(--screen-from) to-(--screen-to) border-2 border-(--screen-border) rounded-2xl p-6 text-center min-h-[260px] flex flex-col justify-center items-center relative overflow-hidden mb-6 shadow-inner">

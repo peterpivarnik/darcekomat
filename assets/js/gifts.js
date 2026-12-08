@@ -113,9 +113,28 @@ const GIFTS = [
 ];
 
 // ===================== ROZPOČTY (v €) =====================
+// Kľúče zodpovedajú cenovým pásmam v sekcii Darčeky na Heureke
 const BUDGETS = {
     any: [0, Infinity],
-    low: [0, 30],
-    mid: [30, 80],
-    high: [80, Infinity]
+    "0-20": [0, 20],
+    "20-40": [20, 40],
+    "40-100": [40, 100],
+    "nad-100": [100, Infinity]
+};
+
+// ===================== SEKCIA DARČEKY NA HEUREKE =====================
+// Odkaz „Ďalšie darčeky pre tento výber“ – adresa sa skladá z filtrov automatu, napr.
+// https://darceky.heureka.sk/dieta/dievca/vianoce/pre-najmensich;predskolske/0-20/
+// null = filter sa do adresy nepridá
+const HEUREKA_DARCEKY = {
+    base: "https://darceky.heureka.sk/dieta/",
+    gender: { boy: "chlapec", girl: "dievca", all: null },
+    occasion: { vianoce: "vianoce", narodeniny: "narodeniny-meniny" },
+    age: {
+        "3-5": ["pre-najmensich", "predskolske"],
+        "6-8": ["skolaci"],
+        "9-12": ["skolaci"],
+        "13+": ["teenageri"]
+    },
+    budget: { any: null, "0-20": "0-20", "20-40": "20-40", "40-100": "40-100", "nad-100": "100-" }
 };
