@@ -4,10 +4,10 @@
 
 // ===================== ODKAZY DO OBCHODOV =====================
 const SHOP = {
-    // Šablóna partnerského (affiliate) odkazu. {url} sa nahradí zakódovanou cieľovou adresou.
-    // Kým je null, odkazy vedú priamo na Heureku bez provízie a na stránke sa nezobrazuje upozornenie
-    // o partnerských odkazoch. Po schválení v Heureka Affiliate sem doplňte šablónu z ich administrácie.
-    affiliateTemplate: null,
+    // Číslo pozície „Priamy odkaz“ z Heureka Affiliate (administrácia → Pozície).
+    // Ku každému odkazu na Heureku sa pridá #?haff=ČÍSLO&utm_medium=affiliate.
+    // Kým je null, odkazy sú bez provízie a na stránke sa nezobrazuje upozornenie o partnerských odkazoch.
+    heurekaAffiliateId: 78481,
 
     // Vyhľadávanie na porovnávači cien pre darčeky, ktoré majú pole `search`
     searchUrl: query => `https://www.heureka.sk/?h%5Bfraze%5D=${encodeURIComponent(query)}`
@@ -53,7 +53,8 @@ const OCCASIONS = {
 // lean: jemná preferencia ("boy" / "girl") – darček sa nikdy nevylúči, len padá o niečo častejšie
 // only: darček sa ponúka len pri danej príležitosti
 // search: hľadaný výraz pre porovnávač cien (bez neho sa tlačidlo „Porovnať ceny“ nezobrazí)
-// link: voliteľná presná adresa (napr. konkrétny produkt alebo obchod) – má prednosť pred `search`
+// link: voliteľná presná adresa (napr. konkrétny produkt alebo obchod) – má prednosť pred `search`;
+//       odkazy na heureka.sk dostanú partnerský parameter automaticky, iné adresy zostanú bez zmeny
 const GIFTS = [
     // 3 – 5 rokov
     { id: "magna-tiles", name: "Magnetická stavebnica (napr. Magna-Tiles)", desc: "Farebné priesvitné dieliky, z ktorých dieťa postaví svietiaci hrad alebo garáž.", icon: "🏰", age: ["3-5", "6-8"], price: [30, 90], cat: "Stavebnice", search: "magnetická stavebnica" },

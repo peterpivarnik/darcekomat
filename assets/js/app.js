@@ -89,19 +89,30 @@ function plural(n, one, few, many) {
 
 const randomBetween = (min, max) => Math.random() * (max - min) + min;
 
-// Adresa „Porovnať ceny“ pre darček (alebo null, ak darček nemá kam odkázať – napr. zážitky).
-// Ak je nastavená šablóna partnerského odkazu, cieľová adresa sa do nej zabalí.
+// Pridá partnerský parameter Heureka Affiliate („Priamy odkaz“) k adrese na heureka.sk.
+// Parameter ide do časti za #, presne podľa príkladov v administrácii Heureky.
+function withHeurekaAffiliate(url) {
+    if (!SHOP.heurekaAffiliateId) return url;
+    let host;
+    try { host = new URL(url).hostname; } catch { return url; }
+    if (host !== "heureka.sk" && !host.endsWith(".heureka.sk")) return url;
+
+    const params = `haff=${encodeURIComponent(SHOP.heurekaAffiliateId)}&utm_medium=affiliate`;
+    const hashIndex = url.indexOf("#");
+    if (hashIndex === -1) return `${url}#?${params}`;
+    const hash = url.slice(hashIndex);
+    return url + (hash.includes("?") ? "&" : "?") + params;
+}
+
+// Adresa „Porovnať ceny“ pre darček (alebo null, ak darček nemá kam odkázať – napr. zážitky)
 function giftUrl(gift) {
     const target = gift.link || (gift.search ? SHOP.searchUrl(gift.search) : null);
-    if (!target) return null;
-    return SHOP.affiliateTemplate
-        ? SHOP.affiliateTemplate.replace("{url}", encodeURIComponent(target))
-        : target;
+    return target ? withHeurekaAffiliate(target) : null;
 }
 
 // Upozornenie o partnerských odkazoch sa zobrazí, len keď sú odkazy naozaj partnerské
 document.querySelectorAll("[data-affiliate-only]").forEach(el => {
-    el.classList.toggle("hidden", !SHOP.affiliateTemplate);
+    el.classList.toggle("hidden", !SHOP.heurekaAffiliateId);
 });
 
 // ===================== ČASTICE V POZADÍ =====================

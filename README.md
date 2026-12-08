@@ -33,7 +33,7 @@ Databáza je v `assets/js/gifts.js` v poli `GIFTS` (tam sú aj texty príležito
 
 Darčeky s poľom `search` majú tlačidlo „Porovnať ceny“, ktoré vedie na vyhľadávanie na Heureka.sk. Pole `link` umožňuje odkázať na konkrétnu adresu (napr. produkt alebo kampaň z Dognetu).
 
-Po schválení v affiliate programe doplňte v `assets/js/gifts.js` do `SHOP.affiliateTemplate` šablónu partnerského odkazu, kde `{url}` sa nahradí cieľovou adresou. Tým sa zároveň na stránke zobrazí upozornenie o partnerských odkazoch.
+Partnerské odkazy Heureka Affiliate sa zapínajú číslom pozície typu „Priamy odkaz“ v `SHOP.heurekaAffiliateId` (`assets/js/gifts.js`). Ku každému odkazu na heureka.sk sa potom pridá `#?haff=ČÍSLO&utm_medium=affiliate` a na stránke sa zobrazí upozornenie o partnerských odkazoch. Odkazy z poľa `link` mimo heureka.sk (napr. Dognet) zostanú bez zmeny.
 
 Texty na stránke sa prihovárajú **rodičom**, nie deťom – pri reklame (affiliate odkazoch) je priame nabádanie detí na nákup zakázané.
 
