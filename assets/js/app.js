@@ -29,9 +29,13 @@ const storage = {
     } catch { /* poškodené dáta ignorujeme */ }
 })();
 
+// Uložené položky (produkty alebo tipy). Staršie verzie ukladali len id tipov – tie prevedieme na tipy.
 function loadWishlist(occasion) {
-    const ids = storage.get("wishlist_" + occasion, []);
-    return Array.isArray(ids) ? ids.filter(id => GIFTS_BY_ID.has(id)) : [];
+    const saved = storage.get("wishlist_" + occasion, []);
+    if (!Array.isArray(saved)) return [];
+    return saved
+        .map(entry => (typeof entry === "string" ? (GIFTS_BY_ID.has(entry) ? tipItem(GIFTS_BY_ID.get(entry)) : null) : entry))
+        .filter(item => item && item.key && item.name);
 }
 
 // ===================== STAV =====================
@@ -52,6 +56,9 @@ const state = {
     gender: "all",
     budget: "any",
     currentGift: null,
+    lastTipId: null,
+    seenTips: new Set(),     // tipy, ktoré už v tomto sedení padli
+    seenProducts: new Set(), // produkty, ktoré už v tomto sedení padli
     wishlist: [],
     isSpinning: false
 };
@@ -63,12 +70,14 @@ const spinLabel = $("spin-label");
 const saveBtn = $("save-btn");
 const resultArea = $("result-area");
 const giftEmoji = $("gift-emoji");
+const giftImage = $("gift-image");
 const giftTitle = $("gift-title");
 const giftDesc = $("gift-desc");
 const giftMeta = $("gift-meta");
 const giftCat = $("gift-category");
 const giftPrice = $("gift-price");
 const giftLink = $("gift-link");
+const giftLinkLabel = $("gift-link-label");
 const srStatus = $("sr-status");
 const poolInfo = $("pool-info");
 const moreLink = $("more-link");
@@ -172,6 +181,7 @@ function setOccasion(occasion, { updateUrl = true } = {}) {
     }
 
     state.currentGift = null;
+    state.lastTipId = null;
     state.wishlist = loadWishlist(occasion);
     showIdle();
     renderParticles();
@@ -240,8 +250,40 @@ function updatePoolInfo() {
 }
 
 // ===================== DISPLEJ =====================
+// Na displeji (aj v uložených tipoch) je vždy „položka“: buď konkrétny produkt z Heureky,
+// alebo – keď sa produkty nenačítajú – všeobecný tip z nášho zoznamu.
+function tipItem(gift) {
+    return {
+        key: gift.id,
+        tipId: gift.id,
+        icon: gift.icon,
+        name: gift.name,
+        desc: gift.desc,
+        cat: gift.cat,
+        price: formatPrice(gift.price),
+        url: giftUrl(gift)
+    };
+}
+
+function productItem(gift, product) {
+    return {
+        key: "p:" + product.title,
+        tipId: gift.id,
+        icon: gift.icon,
+        image: product.image,
+        name: product.title,
+        desc: gift.desc,
+        cat: gift.cat,
+        price: `od ${product.priceText} €`,
+        url: product.url,
+        isProduct: true
+    };
+}
+
 function showIdle() {
     const cfg = OCCASIONS[state.occasion];
+    giftImage.hidden = true;
+    giftEmoji.hidden = false;
     giftEmoji.textContent = cfg.idleEmoji;
     giftTitle.textContent = cfg.idleTitle;
     giftDesc.textContent = cfg.idleDesc;
@@ -250,56 +292,78 @@ function showIdle() {
     hideProducts();
 }
 
-function showGift(gift) {
-    giftEmoji.textContent = gift.icon;
-    giftTitle.textContent = gift.name;
-    giftDesc.textContent = gift.desc;
-    giftCat.textContent = gift.cat;
-    giftPrice.textContent = formatPrice(gift.price);
+function showItem(item) {
+    if (item.image) {
+        giftImage.src = item.image;
+        giftImage.alt = item.name;
+        giftImage.hidden = false;
+        giftEmoji.hidden = true;
+    } else {
+        giftImage.hidden = true;
+        giftEmoji.hidden = false;
+        giftEmoji.textContent = item.icon;
+    }
+    giftTitle.textContent = item.name;
+    giftDesc.textContent = item.desc;
+    giftCat.textContent = item.cat;
+    giftPrice.textContent = item.price;
     giftMeta.hidden = false;
 
-    const url = giftUrl(gift);
-    giftLink.hidden = !url;
-    if (url) giftLink.href = url;
-
-    showProducts(gift);
+    giftLink.hidden = !item.url;
+    if (item.url) {
+        giftLink.href = item.url;
+        giftLinkLabel.textContent = item.isProduct ? "🛒 Pozrieť na Heureke" : "🔍 Porovnať ceny";
+    }
 }
 
 // ===================== PRODUKTY Z HEUREKY =====================
-// Využíva skript Heureka Affiliate (trixam.min.js). Ten pri načítaní nájde na stránke blok
-// .heureka-affiliate-category, stiahne produkty z kategórie a doplní ich do šablóny
-// (atribúty data-trixam-databind). Pri ďalších tipoch ho spustíme znova cez jeho vlastnú funkciu start().
+// Využíva skript Heureka Affiliate (trixam.min.js). Ten nájde na stránke blok .heureka-affiliate-category,
+// stiahne najobľúbenejšie produkty z kategórie a doplní ich do šablóny (atribúty data-trixam-databind).
+// Šablónu máme v skrytej sekcii – údaje z nej len prečítame a produkty zobrazíme sami.
 const HEUREKA_SCRIPT = "https://serve.affiliate.heurekashopping.sk/js/trixam.min.js";
+const PRODUCTS_PER_CATEGORY = 10;
+const PRODUCTS_TIMEOUT_MS = 5000;
 const productsSection = $("heureka-products");
-const productsSlot = $("heureka-products-slot");
+const productsList = $("heureka-products-list");
+const productsLoader = $("heureka-products-loader");
 let heurekaScriptRequested = false;
 let productsObserver = null;
 let productsTimeout = null;
 
-function productCardTemplate(i) {
+function productTemplate(i) {
     const p = `ProductAdverts[${i}]`;
-    return `
-        <a href="#" rel="sponsored noopener" data-trixam-databind="ifdef: ${p}, target: LinkTarget, href: ${p}.ClickUrl"
-           class="group flex sm:flex-col items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 text-left sm:text-center transition">
-            <img src="" alt="" width="96" height="96" loading="lazy" data-trixam-databind="src: ${p}.Product.PreviewImage"
-                 class="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0" />
-            <span class="flex-1 min-w-0">
-                <span class="block text-sm font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:underline" data-trixam-databind="text: ${p}.Product.Title"></span>
-                <span class="block text-sm text-slate-600 mt-1">od <strong data-trixam-databind="text: ${p}.Product.PriceMinString"></strong> <span data-trixam-databind="text: Currency"></span></span>
-            </span>
-        </a>`;
+    return `<a href="#" data-trixam-databind="ifdef: ${p}, href: ${p}.ClickUrl">` +
+        `<span data-part="image" data-trixam-databind="text: ${p}.Product.PreviewImage"></span>` +
+        `<span data-part="title" data-trixam-databind="text: ${p}.Product.Title"></span>` +
+        `<span data-part="price" data-trixam-databind="text: ${p}.Product.PriceMinString"></span></a>`;
 }
 
 function hideProducts() {
     clearTimeout(productsTimeout);
     if (productsObserver) productsObserver.disconnect();
     productsSection.hidden = true;
-    productsSlot.replaceChildren();
+    productsList.replaceChildren();
+    productsLoader.replaceChildren();
 }
 
-function showProducts(gift) {
+const parsePrice = text => parseFloat(text.replace(/[\s ]/g, "").replace(",", "."));
+
+function readProducts(wrapper) {
+    return [...wrapper.querySelectorAll("a")]
+        .map(a => ({
+            url: a.getAttribute("href"),
+            image: a.querySelector('[data-part="image"]').textContent.trim(),
+            title: a.querySelector('[data-part="title"]').textContent.trim(),
+            priceText: a.querySelector('[data-part="price"]').textContent.trim()
+        }))
+        .filter(p => p.url && p.url !== "#" && p.title)
+        .map(p => ({ ...p, price: parsePrice(p.priceText) }));
+}
+
+// Stiahne produkty z kategórie tipu. Vráti pole produktov (prázdne, ak sa nič nenačíta do 5 s).
+function loadProducts(gift) {
     hideProducts();
-    if (!gift.heurekaCategory || !SHOP.heurekaCategoryPositionId) return;
+    if (!gift.heurekaCategory || !SHOP.heurekaCategoryPositionId) return Promise.resolve([]);
 
     const wrapper = document.createElement("div");
     wrapper.className = "heureka-affiliate-category";
@@ -307,19 +371,25 @@ function showProducts(gift) {
     wrapper.setAttribute("data-trixam-categoryid", gift.heurekaCategory);
     wrapper.setAttribute("data-trixam-codetype", "plainhtml");
     wrapper.setAttribute("data-trixam-linktarget", "blank");
-    wrapper.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${[0, 1, 2].map(productCardTemplate).join("")}</div>`;
-    productsSlot.append(wrapper);
+    wrapper.innerHTML = Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) => productTemplate(i)).join("");
+    productsLoader.append(wrapper);
 
-    // Sekciu ukážeme, až keď skript doplní prvý odkaz na produkt; ak do 6 s nič nepríde, zostane skrytá
-    productsObserver = new MutationObserver(() => {
-        if ([...wrapper.querySelectorAll("a")].some(a => a.getAttribute("href") !== "#")) {
-            productsSection.hidden = false;
-            productsObserver.disconnect();
+    const result = new Promise(resolve => {
+        let settled = false;
+        const done = () => {
+            if (settled) return;
+            settled = true;
             clearTimeout(productsTimeout);
-        }
+            productsObserver.disconnect();
+            resolve(readProducts(wrapper));
+        };
+        // Skript dopĺňa všetky produkty naraz – po prvom doplnenom odkaze chvíľku počkáme a prečítame ich
+        productsObserver = new MutationObserver(() => {
+            if ([...wrapper.querySelectorAll("a")].some(a => a.getAttribute("href") !== "#")) setTimeout(done, 100);
+        });
+        productsObserver.observe(wrapper, { subtree: true, attributes: true, childList: true, characterData: true });
+        productsTimeout = setTimeout(done, PRODUCTS_TIMEOUT_MS);
     });
-    productsObserver.observe(wrapper, { subtree: true, attributes: true, attributeFilter: ["href"], childList: true });
-    productsTimeout = setTimeout(() => productsObserver.disconnect(), 6000);
 
     const trixam = window.Trixam && window.Trixam.AdvertServer && window.Trixam.AdvertServer.CategoryAdvert;
     if (trixam) {
@@ -332,6 +402,77 @@ function showProducts(gift) {
         script.async = true;
         document.head.append(script);
     }
+    return result;
+}
+
+// Náhodný produkt v rozpočte; ak v rozpočte nie je žiadny, ten s cenou najbližšie k rozpočtu
+// Náhodný produkt v rozpočte (ak v rozpočte nie je žiadny, ten s cenou najbližšie k rozpočtu).
+// Prednostne taký, ktorý ešte nepadol.
+function pickProduct(products) {
+    const [min, max] = BUDGETS[state.budget];
+    const distance = p => (Number.isFinite(p.price) ? Math.max(min - p.price, p.price - max, 0) : Infinity);
+    const inBudget = products.filter(p => distance(p) === 0);
+    const candidates = inBudget.length
+        ? inBudget
+        : [products.reduce((best, p) => (distance(p) < distance(best) ? p : best), products[0])];
+    const fresh = candidates.filter(p => !state.seenProducts.has(p.title));
+    const from = fresh.length ? fresh : candidates;
+    const product = from[Math.floor(Math.random() * from.length)];
+    state.seenProducts.add(product.title);
+    return product;
+}
+
+// Tip, ktorý v tomto sedení ešte nepadol. Keď sa vystriedajú všetky, začne sa odznova
+// (okrem práve zobrazeného, aby nepadol dvakrát za sebou).
+function pickTip(pool) {
+    let fresh = pool.filter(g => !state.seenTips.has(g.id));
+    if (fresh.length === 0) {
+        pool.forEach(g => state.seenTips.delete(g.id));
+        fresh = pool.length > 1 ? pool.filter(g => g.id !== state.lastTipId) : pool;
+    }
+    const gift = pickWeighted(fresh);
+    state.seenTips.add(gift.id);
+    state.lastTipId = gift.id;
+    return gift;
+}
+
+function productCard(product) {
+    const a = document.createElement("a");
+    a.href = product.url;
+    a.target = "_blank";
+    a.rel = "sponsored noopener";
+    a.className = "group flex sm:flex-col items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 text-left sm:text-center transition";
+    const img = document.createElement("img");
+    img.src = product.image;
+    img.alt = "";
+    img.width = 96;
+    img.height = 96;
+    img.loading = "lazy";
+    img.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0";
+    const text = document.createElement("span");
+    text.className = "flex-1 min-w-0";
+    const title = document.createElement("span");
+    title.className = "block text-sm font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:underline";
+    title.textContent = product.title;
+    const price = document.createElement("span");
+    price.className = "block text-sm text-slate-600 mt-1";
+    const strong = document.createElement("strong");
+    strong.textContent = product.priceText;
+    price.append("od ", strong, " €");
+    text.append(title, price);
+    a.append(img, text);
+    return a;
+}
+
+// Pod vylosovaným produktom ukážeme ďalšie z tej istej kategórie (prednostne v rozpočte)
+function showOtherProducts(products, chosen) {
+    const [min, max] = BUDGETS[state.budget];
+    const others = products.filter(p => p !== chosen);
+    others.sort((a, b) => Number(!(a.price >= min && a.price <= max)) - Number(!(b.price >= min && b.price <= max)));
+    const shown = others.slice(0, 3);
+    if (!shown.length) return;
+    productsList.replaceChildren(...shown.map(productCard));
+    productsSection.hidden = false;
 }
 
 // ===================== LOSOVANIE =====================
@@ -346,16 +487,25 @@ spinBtn.addEventListener("click", () => {
     saveBtn.disabled = true;
     giftMeta.hidden = true;
     giftLink.hidden = true;
-    hideProducts();
+    giftImage.hidden = true;
+    giftEmoji.hidden = false;
 
+    // Tip (kategóriu) vyberieme hneď, aby sa produkty načítavali počas točenia
+    const gift = pickTip(pool);
+    let products = null;
+
+    let animationDone = reducedMotion.matches;
+    let finished = false;
     const finish = () => {
-        // Vyber finálny darček (iný než predošlý, ak sa dá)
-        const finalPool = pool.length > 1 && state.currentGift
-            ? pool.filter(g => g.id !== state.currentGift.id)
-            : pool;
-        state.currentGift = pickWeighted(finalPool);
-        showGift(state.currentGift);
-        srStatus.textContent = `Padol darček: ${state.currentGift.name}, ${formatPrice(state.currentGift.price)}.`;
+        if (finished || !animationDone || products === null) return;
+        finished = true;
+        clearInterval(interval);
+
+        const product = products.length ? pickProduct(products) : null;
+        state.currentGift = product ? productItem(gift, product) : tipItem(gift);
+        showItem(state.currentGift);
+        if (product) showOtherProducts(products, product);
+        srStatus.textContent = `Padol darček: ${state.currentGift.name}, ${state.currentGift.price}.`;
 
         resultArea.classList.remove("slot-bounce");
         void resultArea.offsetWidth;
@@ -377,23 +527,22 @@ spinBtn.addEventListener("click", () => {
         updateSaveButtonState();
     };
 
-    if (reducedMotion.matches) {
-        finish();
-        return;
-    }
-
+    // Automat sa točí aspoň 16 „pretočení“ a potom, kým neprídu produkty (najviac 5 s)
     let ticks = 0;
-    const maxTicks = 16;
-    const interval = setInterval(() => {
+    const interval = reducedMotion.matches ? null : setInterval(() => {
         const preview = pool[Math.floor(Math.random() * pool.length)];
         giftEmoji.textContent = preview.icon;
         giftTitle.textContent = preview.name;
         giftDesc.textContent = OCCASIONS[state.occasion].thinking;
-        if (++ticks >= maxTicks) {
-            clearInterval(interval);
+        if (++ticks >= 16) {
+            animationDone = true;
             finish();
         }
     }, 75);
+    loadProducts(gift).then(list => {
+        products = list;
+        finish();
+    });
 });
 
 // ===================== ULOŽENÉ TIPY =====================
@@ -401,12 +550,14 @@ function saveWishlist() {
     storage.set("wishlist_" + state.occasion, state.wishlist);
 }
 
+const isSaved = item => state.wishlist.some(w => w.key === item.key);
+
 function updateSaveButtonState() {
     if (!state.currentGift || state.isSpinning) {
         saveBtn.disabled = true;
         return;
     }
-    const alreadySaved = state.wishlist.includes(state.currentGift.id);
+    const alreadySaved = isSaved(state.currentGift);
     saveBtn.disabled = alreadySaved;
     saveBtn.innerHTML = alreadySaved
         ? '<span aria-hidden="true">✅</span> Uložené'
@@ -414,16 +565,16 @@ function updateSaveButtonState() {
 }
 
 saveBtn.addEventListener("click", () => {
-    const gift = state.currentGift;
-    if (!gift || state.wishlist.includes(gift.id)) return;
-    state.wishlist.push(gift.id);
+    const item = state.currentGift;
+    if (!item || isSaved(item)) return;
+    state.wishlist.push(item);
     saveWishlist();
     renderWishlist();
     updateSaveButtonState();
 });
 
 function renderWishlist() {
-    const items = state.wishlist.map(id => GIFTS_BY_ID.get(id));
+    const items = state.wishlist;
     wishlistCount.textContent = `${items.length} ks`;
     copyBtn.disabled = items.length === 0;
     clearBtn.classList.toggle("hidden", items.length === 0);
@@ -436,32 +587,44 @@ function renderWishlist() {
         return;
     }
 
-    wishlistEl.replaceChildren(...items.map(gift => {
+    wishlistEl.replaceChildren(...items.map(item => {
         const li = document.createElement("li");
         li.className = "flex items-center justify-between bg-(--item-bg) border border-(--item-border) rounded-xl px-3 py-2.5 text-sm";
 
         const left = document.createElement("div");
-        left.className = "flex items-center gap-2.5 pr-2";
-        const icon = document.createElement("span");
-        icon.className = "text-xl";
-        icon.setAttribute("aria-hidden", "true");
-        icon.textContent = gift.icon;
+        left.className = "flex items-center gap-2.5 pr-2 min-w-0";
+        let icon;
+        if (item.image) {
+            icon = document.createElement("img");
+            icon.src = item.image;
+            icon.alt = "";
+            icon.width = 40;
+            icon.height = 40;
+            icon.loading = "lazy";
+            icon.className = "w-10 h-10 object-contain bg-white rounded-lg shrink-0";
+        } else {
+            icon = document.createElement("span");
+            icon.className = "text-xl";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = item.icon;
+        }
         const text = document.createElement("div");
+        text.className = "min-w-0";
         const name = document.createElement("div");
-        name.className = "font-semibold text-slate-800 leading-tight";
-        name.textContent = gift.name;
+        name.className = "font-semibold text-slate-800 leading-tight line-clamp-2";
+        name.textContent = item.name;
         const price = document.createElement("div");
         price.className = "text-xs text-slate-500";
-        price.textContent = formatPrice(gift.price);
-        const url = giftUrl(gift);
-        if (url) {
+        price.textContent = item.price;
+        if (item.url) {
+            const label = item.isProduct ? "pozrieť" : "porovnať ceny";
             const link = document.createElement("a");
-            link.href = url;
+            link.href = item.url;
             link.target = "_blank";
             link.rel = "sponsored noopener";
             link.className = "ml-1.5 font-semibold text-blue-600 hover:underline";
-            link.textContent = "porovnať ceny";
-            link.setAttribute("aria-label", `Porovnať ceny: ${gift.name} (otvorí sa v novom okne)`);
+            link.textContent = label;
+            link.setAttribute("aria-label", `${item.isProduct ? "Pozrieť na Heureke" : "Porovnať ceny"}: ${item.name} (otvorí sa v novom okne)`);
             price.append(" ·", link);
         }
         text.append(name, price);
@@ -469,9 +632,9 @@ function renderWishlist() {
 
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.dataset.removeId = gift.id;
+        remove.dataset.removeKey = item.key;
         remove.title = "Odstrániť";
-        remove.setAttribute("aria-label", `Odstrániť ${gift.name}`);
+        remove.setAttribute("aria-label", `Odstrániť ${item.name}`);
         remove.className = "text-slate-400 hover:text-red-600 font-bold px-1.5 py-0.5 rounded transition cursor-pointer";
         remove.textContent = "✕";
 
@@ -481,9 +644,9 @@ function renderWishlist() {
 }
 
 wishlistEl.addEventListener("click", e => {
-    const btn = e.target.closest("button[data-remove-id]");
+    const btn = e.target.closest("button[data-remove-key]");
     if (!btn) return;
-    state.wishlist = state.wishlist.filter(id => id !== btn.dataset.removeId);
+    state.wishlist = state.wishlist.filter(item => item.key !== btn.dataset.removeKey);
     saveWishlist();
     renderWishlist();
     updateSaveButtonState();
@@ -498,11 +661,9 @@ clearBtn.addEventListener("click", () => {
 
 // ===================== KOPÍROVANIE =====================
 function buildListText() {
-    const lines = state.wishlist.map((id, i) => {
-        const g = GIFTS_BY_ID.get(id);
-        const url = giftUrl(g);
-        return `${i + 1}. ${g.icon} ${g.name} (${formatPrice(g.price)})` + (url ? `\n   ${url}` : "");
-    });
+    const lines = state.wishlist.map((item, i) =>
+        `${i + 1}. ${item.icon} ${item.name} (${item.price})` + (item.url ? `\n   ${item.url}` : "")
+    );
     return OCCASIONS[state.occasion].copyHeader + "\n\n" + lines.join("\n");
 }
 

@@ -37,11 +37,11 @@ Partnerské odkazy Heureka Affiliate sa zapínajú číslom pozície typu „Pri
 
 ### Produkty z Heureky pri tipe
 
-Tip s poľom `heurekaCategory` (ID kategórie na Heureke) zobrazí pod automatom 3 najobľúbenejšie produkty z danej kategórie – cez skript Heureka Affiliate (`trixam.min.js`) a pozíciu „HTML bez štýlu“ pre kategórie (`SHOP.heurekaCategoryPositionId`). Jedna pozícia slúži pre všetky kategórie.
+Automat najprv vylosuje tip (podľa veku, rozpočtu a príležitosti) a počas točenia stiahne z jeho kategórie na Heureke (pole `heurekaCategory`) 10 najobľúbenejších produktov – cez skript Heureka Affiliate (`trixam.min.js`) a pozíciu „HTML bez štýlu“ pre kategórie (`SHOP.heurekaCategoryPositionId`). Ako darček sa zobrazí náhodný z nich v rozpočte (ak v rozpočte nie je žiadny, ten s najbližšou cenou), pod ním ďalšie 3 z tej istej kategórie. Keď sa produkty nenačítajú do 5 s (alebo tip kategóriu nemá), zobrazí sa všeobecný tip z nášho zoznamu. Jedna pozícia slúži pre všetky kategórie.
 
 - Používajte **koncové kategórie** (bez podkategórií) – nadradené kategórie nevracajú žiadne produkty.
 - ID kategórie zistíte v administrácii Heureka Affiliate (Vybrať prvok → Kategórie → vybrať kategóriu → `data-trixam-categoryid` v kóde).
-- Heureka produkty zobrazí len na registrovanej doméne (darcekovyautomat.sk), lokálne sa sekcia neukáže.
+- Heureka produkty zobrazí len na registrovanej doméne (darcekovyautomat.sk), lokálne sa vždy zobrazí len tip z nášho zoznamu.
 - Po pridaní kategórie skontrolujte, či medzi top produktmi nie sú nevhodné alebo zle zaradené položky.
 
 Texty na stránke sa prihovárajú **rodičom**, nie deťom – pri reklame (affiliate odkazoch) je priame nabádanie detí na nákup zakázané.
