@@ -20,7 +20,7 @@ const SHOP = {
 // ===================== PRÍLEŽITOSTI =====================
 const OCCASIONS = {
     vianoce: {
-        title: "Ježiškov automat na darčeky 🎄 – tipy na vianočné darčeky pre deti",
+        title: "Tipy na vianočné darčeky pre deti 🎄 Ježiškov automat na darčeky",
         badge: "👼 Pomocník pre všetkých Ježiškov",
         heading: "Ježiškov automat na darčeky 🎁",
         subheading: "Neviete, čo dať dieťaťu pod stromček? Vyberte vek, zatočte automatom a nechajte sa inšpirovať.",
@@ -35,7 +35,7 @@ const OCCASIONS = {
         confettiColors: ["#dc2626", "#16a34a", "#fbbf24", "#ffffff"]
     },
     narodeniny: {
-        title: "Narodeninový automat na darčeky 🎂 – tipy na darčeky pre deti",
+        title: "Tipy na narodeninové darčeky pre deti 🎂 Darčekový automat",
         badge: "🎉 Narodeninový pomocník",
         heading: "Narodeninový automat na darčeky 🎂",
         subheading: "Blížia sa narodeniny a neviete, čím dieťa potešiť? Vyberte vek, zatočte automatom a nechajte sa inšpirovať.",
