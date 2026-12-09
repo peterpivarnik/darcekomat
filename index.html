@@ -23,9 +23,10 @@
     <script>
         // Nastaví tému ešte pred vykreslením, aby neprebliklo vianočné pozadie
         try {
+            // Predvolene: 1. – 24. decembra Vianoce, inak narodeniny (rovnaké pravidlo ako v app.js)
+            const d = new Date();
             const p = new URLSearchParams(location.search).get("p")
-                || JSON.parse(localStorage.getItem("darcekomat_occasion") || "null")
-                || (new Date().getMonth() >= 10 ? "vianoce" : "narodeniny");
+                || (d.getMonth() === 11 && d.getDate() <= 24 ? "vianoce" : "narodeniny");
             if (p === "vianoce" || p === "narodeniny") document.documentElement.dataset.occasion = p;
         } catch {}
     </script>

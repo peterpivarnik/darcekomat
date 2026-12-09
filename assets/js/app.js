@@ -44,10 +44,10 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 function initialOccasion() {
     const fromUrl = new URLSearchParams(location.search).get("p");
     if (fromUrl in OCCASIONS) return fromUrl;
-    const saved = storage.get("occasion", null);
-    if (saved in OCCASIONS) return saved;
-    const month = new Date().getMonth(); // 0 = január
-    return month >= 10 ? "vianoce" : "narodeniny"; // november a december → Vianoce
+    // Predvolená príležitosť podľa dátumu: 1. – 24. decembra Vianoce, inak narodeniny.
+    // Ručné prepnutie sa drží v adrese (?p=…), takže vydrží obnovenie stránky, ale nie ďalšiu sezónu.
+    const now = new Date();
+    return now.getMonth() === 11 && now.getDate() <= 24 ? "vianoce" : "narodeniny"; // getMonth: 11 = december
 }
 
 const state = {
@@ -167,7 +167,6 @@ function setOccasion(occasion, { updateUrl = true } = {}) {
         btn.setAttribute("aria-pressed", String(btn.dataset.occasion === occasion));
     });
 
-    storage.set("occasion", occasion);
     if (updateUrl) {
         const url = new URL(location.href);
         url.searchParams.set("p", occasion);
