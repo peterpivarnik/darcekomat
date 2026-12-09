@@ -91,12 +91,6 @@ const copyTextEl = $("copy-text");
 // ===================== POMOCNÉ =====================
 const formatPrice = ([min, max]) => `cca ${min} – ${max} €`;
 
-function plural(n, one, few, many) {
-    if (n === 1) return one;
-    if (n >= 2 && n <= 4) return few;
-    return many;
-}
-
 const randomBetween = (min, max) => Math.random() * (max - min) + min;
 
 // Pridá partnerský parameter Heureka Affiliate („Priamy odkaz“) k adrese na heureka.sk.
@@ -242,8 +236,9 @@ function updatePoolInfo() {
         poolInfo.textContent = "😕 Pre túto kombináciu nemáme v automate žiadny darček. Skúste iný rozpočet alebo vek.";
         poolInfo.className = "text-sm font-semibold text-red-600";
     } else {
-        poolInfo.textContent = `🎁 V automate ${plural(n, "je", "sú", "je")} ${n} ${plural(n, "darček", "darčeky", "darčekov")}.`;
-        poolInfo.className = "text-sm text-slate-500";
+        // Počet druhov darčekov nezobrazujeme – návštevníkom nič nehovoril; text je len pre prázdny výber
+        poolInfo.textContent = "";
+        poolInfo.className = "text-sm";
     }
     moreLink.href = heurekaGiftsUrl();
     if (!state.isSpinning) spinBtn.disabled = n === 0;
